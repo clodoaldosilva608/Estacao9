@@ -1,5 +1,7 @@
 # ESTAÇÃO 9
 
+![ESTAÇÃO 9 — cidade abandonada, sobrevivente e base cercada](assets/banner-estacao9.webp)
+
 > **Survival / extraction RPG-shooter pós-apocalíptico de mundo aberto**, ambientado em **2049** na fictícia **República de Alvorada**, ao redor de uma instalação militar/científica abandonada — a **Estação 9** — e do patógeno que escapou dela.
 >
 > Engine oficial: **Unreal Engine 5** (UE5.7/5.8) · **C++ + Blueprints** · multiplayer com servidor dedicado · PC, PS5, Xbox, Steam/Epic.
@@ -33,20 +35,20 @@
 
 **ESTAÇÃO 9** é um jogo de sobrevivência e extração em mundo aberto, de escala ambiciosa (referência AAA), no qual o jogador explora uma região devastada por um patógeno, saqueia, constrói base, negocia com facções, enfrenta criaturas mutantes e outros jogadores em zonas de extração PvE/PvP — e precisa sair vivo com o que coletou.
 
-Influências declaradas do projeto: **S.T.A.L.K.E.R.**, **Escape from Tarkov**, **DayZ**, **Metro**, **The Division** — e, como referência visual/de gameplay mais recente definida pelo dono do projeto, **HumanitZ** (ver seção 2).
+Influências declaradas do projeto: **S.T.A.L.K.E.R.**, **Escape from Tarkov**, **DayZ**, **Metro** e **The Division**.
 
 O coração do jogo é a tensão entre **risco e recompensa**: cada incursão pode render equipamento raro, mas morrer significa perder o que foi levado/coletado. A base do jogador, as facções e a economia viva dão motivo para voltar — e para sair de novo.
 
 ## 2. Referência visual e de gameplay
 
-Em 26/12/2026 o dono do projeto definiu, com vídeos de referência do jogo **HumanitZ**, como o game deve se apresentar e jogar:
+A apresentação e o gameplay do ESTAÇÃO 9 seguem esta especificação:
 
 - **Câmera isométrica/top-down com zoom**, cidade abandonada realista e detalhada: ruas rachadas, carros destruídos, vegetação tomando as construções, destroços e corpos pelo cenário.
 - Personagem com **mochila grande**, combate **corpo a corpo e com rifle**, mira com crosshair, possibilidade de **subir em veículos e telhados** para atirar de posição elevada.
-- **Base em local estratégico** (no vídeo, um Corpo de Bombeiros): área coberta para armazenamento/oficina, área aberta para **agricultura**, **grade/cerca de segurança**, **entrada única** defensável, localização central no mapa e próxima dos acampamentos de sobreviventes.
+- **Base em local estratégico** (ex.: um Corpo de Bombeiros): área coberta para armazenamento/oficina, área aberta para **agricultura**, **grade/cerca de segurança**, **entrada única** defensável, localização central no mapa e próxima dos acampamentos de sobreviventes.
 - **Veículos utilizáveis** (picape com carga, caminhões de bombeiro), **cavalo** como montaria, **conversa com sobreviventes e acampamentos** (líderes, missões, reputação) e exploração/loot contínuos pela cidade.
 
-> ✅ **Decisão do dono do projeto (26/12/2026): “Quero exatamente como no vídeo que te mandei.”** A referência HumanitZ é **especificação vinculante** de apresentação e gameplay do ESTAÇÃO 9: câmera isométrica/top-down com zoom, personagem com mochila grande, combate corpo a corpo e com rifle, subir em veículos e telhados, base em local estratégico com entrada única/cerca/agricultura, veículos e cavalo utilizáveis, acampamentos com conversa/reputação e exploração/loot pela cidade abandonada. Onde as especificações originais divergirem dessa referência, **vale o vídeo**. “Exatamente como no vídeo” significa o mesmo estilo, câmera, loop e sensação de jogo — com mundo, história, nome, personagens e assets próprios do ESTAÇÃO 9 (nenhum asset, nome ou conteúdo de terceiros é copiado).
+> Especificação de apresentação e gameplay: câmera isométrica/top-down com zoom, personagem com mochila grande, combate corpo a corpo e com rifle, subir em veículos e telhados, base em local estratégico com entrada única/cerca/agricultura, veículos e cavalo utilizáveis, acampamentos com conversa/reputação e exploração/loot pela cidade abandonada — com mundo, história, nome, personagens e assets próprios do ESTAÇÃO 9.
 
 ## 3. Pilares de design
 
@@ -219,7 +221,7 @@ Regras de ouro:
 
 ## 12. Como começar (desenvolvimento)
 
-> Estado: **protótipo jogável web disponível** em [`PrototypeWeb/index.html`](PrototypeWeb/index.html) — abra o arquivo no navegador do PC ou celular e jogue (cidade isométrica, infectados, rifle/facão, loot, base dos Bombeiros cercada, subir em carros/telhados, minimapa, controles mobile). É a validação jogável da Fase 1 no estilo do vídeo de referência; o projeto Unreal (.uproject) segue como incremento seguinte.
+> Estado: **protótipo jogável web disponível** em [`PrototypeWeb/index.html`](PrototypeWeb/index.html) — abra o arquivo no navegador do PC ou celular e jogue (cidade isométrica, infectados, rifle/facão, loot, base dos Bombeiros cercada, subir em carros/telhados, minimapa, controles mobile). É a validação jogável da Fase 1; o projeto Unreal (.uproject) segue como incremento seguinte.
 
 Pré-requisitos previstos:
 
@@ -244,8 +246,8 @@ Roadmap de referência das iterações de design: **~24 meses** até uma versão
 
 | Fase | Entrega |
 |---|---|
-| **0. Fundação** | Este repositório, documentação mestre, projeto UE5, módulo `Core`, câmera conforme o vídeo de referência |
-| **1. Protótipo jogável** | ✅ Protótipo web 3D jogável em `PrototypeWeb/` (Three.js, câmera isométrica estilo vídeo sobre base de mapa copiada com autorização do dono — recorte real 2,2 km, 5.253 prédios, 709 vias, streaming por chunks; infectados, rifle/facão, loot, base cercada, subir em carros/telhados, mobile); versão UE5 na sequência |
+| **0. Fundação** | Este repositório, documentação mestre, projeto UE5, módulo `Core`, câmera isométrica |
+| **1. Protótipo jogável** | ✅ Protótipo web 3D jogável em `PrototypeWeb/` (Three.js, câmera isométrica sobre base de mapa real — recorte real 2,2 km, 5.253 prédios, 709 vias, streaming por chunks; infectados, rifle/facão, loot, base cercada, subir em carros/telhados, mobile); versão UE5 na sequência |
 | **2. Sobrevivência** | Fome/sede/saúde/contaminação, inventário, crafting básico |
 | **3. Combate e IA** | Armas, corpo a corpo, criaturas/infectados, furtividade |
 | **4. Base e mundo** | Base building, agricultura, veículos, clima/dia-noite, regiões |
@@ -270,15 +272,15 @@ Diretrizes definidas no projeto:
 
 - Projeto de design “GAME: ESTAÇÃO 9” existe com duas conversas de desenvolvimento; nome oficial do repositório definido nas especificações: **`Estacao9`**.
 - Decisão de engine vigente: **Unreal Engine 5 + C++/Blueprints** (Unity/C# obsoleto).
-- Referência visual/de gameplay vigente: **HumanitZ** (câmera isométrica, base estratégica, veículos/telhados, acampamentos) — vídeos guardados pelo dono do projeto.
-- Este repositório foi criado **privado**, com estrutura e documentação inicial; visibilidade e licença **não estavam especificadas** no material de design — privado é o padrão seguro até decisão do dono.
+- Apresentação/gameplay: câmera isométrica, base estratégica, veículos/telhados, acampamentos (seção 2).
+- Este repositório é **público e aberto para colaboração** (ver [CONTRIBUTING.md](CONTRIBUTING.md)); todos os direitos sobre o jogo reservados ao mantenedor.
 
 **Pendente de decisão/consolidação:**
 
-- [x] Câmera/apresentação: exatamente como o vídeo de referência (HumanitZ), decisão do dono em 26/12/2026 — ADR-0001.
-- [ ] Importar/consolidar o starter kit e os documentos das conversas de design (`ARCHITECTURE` v2.0, GDD, roadmap mestre) atualizando-os para Unreal + referência HumanitZ.
+- [x] Câmera/apresentação isométrica definida — ADR-0001.
+- [ ] Importar/consolidar o starter kit e os documentos das conversas de design (`ARCHITECTURE` v2.0, GDD, roadmap mestre) atualizando-os para Unreal e para a especificação da seção 2.
 - [ ] `Assets/` × `Content/` do Unreal (seção 8).
-- [ ] Visibilidade do repositório (manter privado × abrir) e licença (seção 16).
+- [x] Repositório público e aberto para colaboração, com direitos reservados (seção 16).
 - [ ] Criar o projeto UE5 (`.uproject`) e o módulo `Core` — primeiro incremento de código.
 - [ ] Consolidar regiões, facções, arsenal, chefes e temporadas nos documentos de design.
 
@@ -286,7 +288,7 @@ Diretrizes definidas no projeto:
 
 © 2026 Clodoaldo Silva. **Todos os direitos reservados.**
 
-Nenhuma licença de uso, cópia, modificação ou distribuição é concedida por este repositório. O material de referência citado (ex.: HumanitZ e demais jogos mencionados) pertence aos seus respectivos donos e é citado apenas como referência de design; nenhum asset de terceiros faz parte deste projeto.
+Nenhuma licença de uso, cópia, modificação ou distribuição é concedida por este repositório. Jogos citados como influência pertencem aos seus respectivos donos; nenhum asset de terceiros faz parte deste projeto.
 
 ---
 
