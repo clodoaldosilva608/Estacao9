@@ -245,7 +245,7 @@ Roadmap de referência das iterações de design: **~24 meses** até uma versão
 | Fase | Entrega |
 |---|---|
 | **0. Fundação** | Este repositório, documentação mestre, projeto UE5, módulo `Core`, câmera conforme o vídeo de referência |
-| **1. Protótipo jogável** | ✅ Protótipo web jogável em `PrototypeWeb/` (cidade isométrica, infectados, rifle/facão, loot, base cercada, subir em carros/telhados, mobile); versão UE5 na sequência |
+| **1. Protótipo jogável** | ✅ Protótipo web 3D jogável em `PrototypeWeb/` (Three.js, câmera isométrica estilo vídeo sobre base de mapa copiada com autorização do dono — recorte real 2,2 km, 5.253 prédios, 709 vias, streaming por chunks; infectados, rifle/facão, loot, base cercada, subir em carros/telhados, mobile); versão UE5 na sequência |
 | **2. Sobrevivência** | Fome/sede/saúde/contaminação, inventário, crafting básico |
 | **3. Combate e IA** | Armas, corpo a corpo, criaturas/infectados, furtividade |
 | **4. Base e mundo** | Base building, agricultura, veículos, clima/dia-noite, regiões |
