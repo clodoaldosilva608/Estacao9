@@ -219,7 +219,7 @@ Regras de ouro:
 
 ## 12. Como começar (desenvolvimento)
 
-> Estado: repositório recém-criado com documentação e estrutura. Ainda **não há projeto Unreal (.uproject) nem código** — o primeiro incremento técnico é criar o projeto UE5 e o módulo `Core` (ver Roadmap).
+> Estado: **protótipo jogável web disponível** em [`PrototypeWeb/index.html`](PrototypeWeb/index.html) — abra o arquivo no navegador do PC ou celular e jogue (cidade isométrica, infectados, rifle/facão, loot, base dos Bombeiros cercada, subir em carros/telhados, minimapa, controles mobile). É a validação jogável da Fase 1 no estilo do vídeo de referência; o projeto Unreal (.uproject) segue como incremento seguinte.
 
 Pré-requisitos previstos:
 
@@ -245,7 +245,7 @@ Roadmap de referência das iterações de design: **~24 meses** até uma versão
 | Fase | Entrega |
 |---|---|
 | **0. Fundação** | Este repositório, documentação mestre, projeto UE5, módulo `Core`, câmera conforme o vídeo de referência |
-| **1. Protótipo jogável** | Personagem, câmera isométrica, movimento, uma região pequena, loot básico |
+| **1. Protótipo jogável** | ✅ Protótipo web jogável em `PrototypeWeb/` (cidade isométrica, infectados, rifle/facão, loot, base cercada, subir em carros/telhados, mobile); versão UE5 na sequência |
 | **2. Sobrevivência** | Fome/sede/saúde/contaminação, inventário, crafting básico |
 | **3. Combate e IA** | Armas, corpo a corpo, criaturas/infectados, furtividade |
 | **4. Base e mundo** | Base building, agricultura, veículos, clima/dia-noite, regiões |

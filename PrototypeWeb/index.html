@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ESTAÇÃO 9 — Protótipo Jogável</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b0e0a;font-family:system-ui,Segoe UI,Roboto,sans-serif;color:#e8e4d8;touch-action:none;user-select:none}
+  #game{position:absolute;inset:0;display:block;cursor:none}
+  #hud{position:absolute;top:10px;left:10px;background:rgba(10,14,10,.72);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;min-width:190px;backdrop-filter:blur(4px)}
+  #hud h1{font-size:15px;letter-spacing:2px;margin-bottom:6px}#hud h1 span{color:#e33}
+  .bar{height:9px;background:#2a2f28;border-radius:5px;margin:4px 0 7px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:5px;transition:width .2s}
+  .lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#b9b3a2;display:flex;justify-content:space-between}
+  #ammo{font-size:13px;margin-top:2px}#msg{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(10,14,10,.75);padding:8px 16px;border-radius:20px;font-size:13px;border:1px solid rgba(255,255,255,.15);white-space:nowrap;max-width:94vw;text-overflow:ellipsis;overflow:hidden}
+  #map{position:absolute;top:10px;right:10px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(10,14,10,.7)}
+  .btn{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(20,26,20,.65);border:2px solid rgba(255,255,255,.35);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center}
+  .btn:active{background:rgba(227,51,51,.55)}
+  #bShoot{right:18px;bottom:96px;width:78px;height:78px;font-size:13px}
+  #bMelee{right:108px;bottom:30px}#bAct{right:22px;bottom:188px}
+  #bZoomIn{right:18px;top:150px;width:44px;height:44px;font-size:20px}
+  #bZoomOut{right:70px;top:150px;width:44px;height:44px;font-size:20px}
+  #joy{position:absolute;left:22px;bottom:28px;width:124px;height:124px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.25)}
+  #stick{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
+  #start{position:absolute;inset:0;background:rgba(5,8,5,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;z-index:5}
+  #start h1{font-size:44px;letter-spacing:6px}#start h1 span{color:#e33}
+  #start p{max-width:560px;line-height:1.55;color:#cfc9b8;font-size:15px}
+  #play{background:#b91c1c;color:#fff;border:0;padding:16px 44px;font-size:19px;font-weight:800;border-radius:12px;letter-spacing:1px;cursor:pointer}
+  #dead{position:absolute;inset:0;background:rgba(60,0,0,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6;text-align:center;padding:20px}
+  @media(min-width:900px){#joy{opacity:.35}.btn{opacity:.75}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <h1>ESTAÇÃO <span>9</span></h1>
+  <div class="lbl"><span>Vida</span><span id="vHp"></span></div><div class="bar"><i id="hp" style="background:#d33"></i></div>
+  <div class="lbl"><span>Fome</span><span id="vFood"></span></div><div class="bar"><i id="food" style="background:#e8912d"></i></div>
+  <div class="lbl"><span>Sede</span><span id="vWater"></span></div><div class="bar"><i id="water" style="background:#2d9de8"></i></div>
+  <div id="ammo">🔫 Munição: <b id="vAmmo"></b> &nbsp; ☠ <b id="vKills">0</b></div>
+</div>
+<div id="msg">Sobreviva. Saqueie a cidade e volte para a base dos Bombeiros.</div>
+<canvas id="map" width="128" height="128"></canvas>
+<div id="joy"><div id="stick"></div></div>
+<div class="btn" id="bShoot">ATIRAR</div>
+<div class="btn" id="bMelee">FACÃO</div>
+<div class="btn" id="bAct">SUBIR /<br>DESCER</div>
+<div class="btn" id="bZoomIn">+</div>
+<div class="btn" id="bZoomOut">−</div>
+<div id="start">
+  <h1>ESTAÇÃO <span>9</span></h1>
+  <p><b>Protótipo jogável.</b> Cidade abandonada em câmera isométrica: saqueie comida, água, munição e remédios, enfrente os infectados com rifle e facão, suba em carros e telhados para atirar de cima e descanse na base cercada do Corpo de Bombeiros.</p>
+  <p>PC: <b>WASD/setas</b> mover · <b>mouse</b> mirar · <b>clique</b> atirar · <b>F</b> facão · <b>E</b> subir/descer · <b>roda</b> zoom<br>
+  Celular: <b>joystick</b> mover · <b>toque na tela</b> mirar · botões <b>ATIRAR / FACÃO / SUBIR</b> · pinça ou +/− zoom</p>
+  <button id="play">▶ JOGAR</button>
+</div>
+<div id="dead"><h1 style="font-size:40px;letter-spacing:4px">VOCÊ MORREU</h1><p id="deadInfo"></p><button id="play2" style="background:#fff;color:#900;border:0;padding:14px 38px;font-size:17px;font-weight:800;border-radius:12px;cursor:pointer">JOGAR DE NOVO</button></div>
+<script>
+'use strict';
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const map=document.getElementById('map'),mctx=map.getContext('2d');
+let W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
+addEventListener('resize',resize);resize();
+// ---------- mundo ----------
+const WORLD=2600, TILE=64;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+// base Corpo de Bombeiros: retângulo cercado, entrada única ao sul
+const base={x:1050,y:1750,w:560,h:460,gateX:1330,gateW:90};
+const buildings=[],cars=[],trees=[],loots=[],platforms=[];
+const bColors=['#8a7f6d','#7d7466','#96897a','#6f6a5e','#857763','#7a6a58'];
+for(let i=0;i<46;i++){
+  const x=rand(80,WORLD-320),y=rand(80,WORLD-320),w=rand(110,230),h=rand(100,200);
+  if(x+w>base.x-90&&x<base.x+base.w+90&&y+h>base.y-90&&y<base.y+base.h+90)continue;
+  if(Math.abs(x-1250)<150||Math.abs(y-1250)<150)continue; // avenidas centrais
+  buildings.push({x,y,w,h,ht:rand(46,120),c:bColors[i%bColors.length],roof:Math.random()<.45});
+  if(buildings[buildings.length-1].roof)platforms.push({x:x+14,y:y+14,w:w-28,h:h-28,z:buildings[buildings.length-1].ht,label:'telhado'});
+}
+// quartel dos bombeiros dentro da base
+buildings.push({x:base.x+60,y:base.y+50,w:300,h:170,ht:64,c:'#8c4a3c',roof:true,fire:true});
+platforms.push({x:base.x+74,y:base.y+64,w:272,h:142,z:64,label:'telhado dos Bombeiros'});
+const carColors=['#a33','#36c','#999','#c83','#484','#ddd','#733'];
+for(let i=0;i<34;i++){
+  const onRoad=Math.random()<.6;
+  const x=onRoad?(Math.random()<.5?rand(1180,1360):rand(80,WORLD-120)):(rand(80,WORLD-120));
+  const y=onRoad&&x>1100&&x<1450?rand(80,WORLD-80):(Math.random()<.5?rand(1180,1360):rand(80,WORLD-80));
+  const c={x,y,w:74,h:36,ang:Math.random()<.5?0:Math.PI/2,c:carColors[i%carColors.length],dead:Math.random()<.6};
+  cars.push(c);platforms.push({x:x-6,y:y-6,w:86,h:48,z:26,label:'carro'});
+}
+// caminhões de bombeiro na base
+[[base.x+390,base.y+70],[base.x+390,base.y+150]].forEach(p=>{cars.push({x:p[0],y:p[1],w:110,h:44,ang:0,c:'#c22',dead:false,fire:true});platforms.push({x:p[0]-6,y:p[1]-6,w:122,h:56,z:34,label:'caminhão de bombeiro'});});
+for(let i=0;i<130;i++)trees.push({x:rand(40,WORLD-40),y:rand(40,WORLD-40),s:rand(.7,1.5)});
+const lootTypes=[{k:'food',e:'🍞',n:'Comida'},{k:'water',e:'💧',n:'Água'},{k:'ammo',e:'🧰',n:'Munição'},{k:'med',e:'✚',n:'Remédio'}];
+function spawnLoot(n){for(let i=0;i<n;i++){const t=lootTypes[Math.floor(Math.random()*4)];loots.push({x:rand(90,WORLD-90),y:rand(90,WORLD-90),t,bob:rand(0,6)});}}
+spawnLoot(70);
+// ---------- jogador / zumbis ----------
+const P={x:base.gateX,y:base.y+base.h-70,r:15,hp:100,food:100,water:100,ammo:60,kills:0,z:0,plat:null,ang:-Math.PI/2,walk:0,atkCd:0,meleeCd:0,hurtCd:0};
+const zombies=[];
+function spawnZombie(){
+  let x,y,tries=0;
+  do{const a=rand(0,Math.PI*2),d=rand(520,900);x=clamp(P.x+Math.cos(a)*d,40,WORLD-40);y=clamp(P.y+Math.sin(a)*d,40,WORLD-40);tries++;}
+  while(tries<12&&insideBase(x,y));
+  zombies.push({isZombie:true,x,y,r:15,hp:rand(50,90),sp:rand(46,86),ang:0,walk:rand(0,6),atkCd:0,flash:0});
+}
+for(let i=0;i<14;i++)spawnZombie();
+const bullets=[],parts=[];
+let cam={x:P.x,y:P.y,zoom:1},playing=false,dead=false,time=0,shake=0;
+const keys={},mouse={x:innerWidth/2,y:innerHeight/3,down:false};
+let joyVec={x:0,y:0};
+// ---------- geometria / colisão ----------
+function insideBase(x,y){return x>base.x&&x<base.x+base.w&&y>base.y&&y<base.y+base.h;}
+function fenceBlock(nx,ny,wasIn){
+  // cerca da base: só atravessa pelo portão (entrada única ao sul)
+  const inNow=insideBase(nx,ny);
+  if(inNow===wasIn)return false;
+  const atGate=Math.abs(nx-base.gateX)<base.gateW/2&&ny>base.y+base.h-46;
+  return !atGate;
+}
+function collide(e,nx,ny){
+  nx=clamp(nx,24,WORLD-24);ny=clamp(ny,24,WORLD-24);
+  if(fenceBlock(nx,ny,insideBase(e.x,e.y)))return{x:e.x,y:e.y};
+  if(e.isZombie&&insideBase(nx,ny))return{x:e.x,y:e.y}; // cerca+portão: infectado não entra na base
+  if(e===P&&P.plat)return{x:nx,y:ny};
+  for(const b of buildings){
+    if(nx>b.x-e.r&&nx<b.x+b.w+e.r&&ny>b.y-e.r&&ny<b.y+b.h+e.r){
+      if(!(e.x>b.x-e.r&&e.x<b.x+b.w+e.r))nx=e.x;
+      if(!(e.y>b.y-e.r&&e.y<b.y+b.h+e.r))ny=e.y;
+      if(nx>b.x-e.r&&nx<b.x+b.w+e.r&&ny>b.y-e.r&&ny<b.y+b.h+e.r){nx=e.x;ny=e.y;}
+    }
+  }
+  return{x:nx,y:ny};
+}
+// ---------- projeção isométrica ----------
+function iso(x,y,z){return{x:(x-y)*0.866*cam.zoom+(W/2-(cam.x-cam.y)*0.866*cam.zoom),
+                         y:((x+y)*0.5-(z||0))*cam.zoom+(H/2-(cam.x+cam.y)*0.5*cam.zoom)};}
+function screenToWorld(sx,sy){
+  const dx=(sx-W/2)/cam.zoom,dy=(sy-H/2)/cam.zoom;
+  const a=dx/0.866,b=dy*2;
+  return{x:cam.x+(a+b)/2,y:cam.y+(b-a)/2};
+}
+// ---------- desenho ----------
+function poly(pts,fill){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  if(hex.length===4){r=((n>>8)&15)*17;g=((n>>4)&15)*17;b=(n&15)*17;}
+  return `rgb(${clamp(r*f,0,255)|0},${clamp(g*f,0,255)|0},${clamp(b*f,0,255)|0})`;}
+function drawGround(){
+  ctx.fillStyle='#4a5a3c';ctx.fillRect(0,0,W,H);
+  const tl=screenToWorld(-80,-80),br=screenToWorld(W+80,H+80);
+  const x0=Math.floor(Math.min(tl.x,br.x)/TILE)*TILE,x1=Math.max(tl.x,br.x)+TILE;
+  const y0=Math.floor(Math.min(tl.y,br.y)/TILE)*TILE,y1=Math.max(tl.y,br.y)+TILE;
+  for(let x=x0;x<x1;x+=TILE)for(let y=y0;y<y1;y+=TILE){
+    if(x<0||y<0||x>=WORLD||y>=WORLD)continue;
+    const road=(Math.abs(x+TILE/2-1300)<120)||(Math.abs(y+TILE/2-1300)<120)||(x%640<70)||(y%640<70);
+    const p=[iso(x,y),iso(x+TILE,y),iso(x+TILE,y+TILE),iso(x,y+TILE)];
+    poly(p,road?'#3d3d40':(((x+y)/TILE)%2?'#52663f':'#4c5f3a'));
+    if(road&&((x%128===0&&Math.abs(y+TILE/2-1300)<120)||(y%128===0&&Math.abs(x+TILE/2-1300)<120))){
+      const c=iso(x+TILE/2,y+TILE/2);ctx.fillStyle='rgba(230,210,120,.75)';
+      ctx.fillRect(c.x-14*cam.zoom,c.y-2*cam.zoom,28*cam.zoom,4*cam.zoom);}
+  }
+  // pátio da base + horta
+  poly([iso(base.x,base.y),iso(base.x+base.w,base.y),iso(base.x+base.w,base.y+base.h),iso(base.x,base.y+base.h)],'#5b5a52');
+  for(let i=0;i<5;i++){const gx=base.x+60+i*52,gy=base.y+base.h-120;
+    poly([iso(gx,gy),iso(gx+42,gy),iso(gx+42,gy+70),iso(gx,gy+70)],i%2?'#6d8f3f':'#7fa348');}
+  const gl=iso(base.x+150,base.y+base.h-52);ctx.fillStyle='#d8e6c0';ctx.font=`bold ${13*cam.zoom}px sans-serif`;ctx.textAlign='center';
+  ctx.fillText('🌱 HORTA DA BASE',gl.x,gl.y);
+}
+function drawFence(){
+  ctx.strokeStyle='#c9c9c9';ctx.lineWidth=Math.max(1,2*cam.zoom);
+  const seg=(x1,y1,x2,y2)=>{const a=iso(x1,y1,26),b=iso(x2,y2,26),c=iso(x2,y2,0),d=iso(x1,y1,0);
+    ctx.fillStyle='rgba(190,200,205,.20)';poly([a,b,c,d],'rgba(190,200,205,.20)');
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+    const n=Math.floor(Math.hypot(x2-x1,y2-y1)/46);
+    for(let i=0;i<=n;i++){const px=x1+(x2-x1)*i/n,py=y1+(y2-y1)*i/n;const t=iso(px,py,30),bt=iso(px,py,0);
+      ctx.beginPath();ctx.moveTo(bt.x,bt.y);ctx.lineTo(t.x,t.y);ctx.stroke();}};
+  seg(base.x,base.y,base.x+base.w,base.y);
+  seg(base.x,base.y,base.x,base.y+base.h);
+  seg(base.x+base.w,base.y,base.x+base.w,base.y+base.h);
+  seg(base.x,base.y+base.h,base.gateX-base.gateW/2,base.y+base.h);
+  seg(base.gateX+base.gateW/2,base.y+base.h,base.x+base.w,base.y+base.h);
+  const g=iso(base.gateX,base.y+base.h,44);ctx.fillStyle='#ffd76a';ctx.font=`bold ${14*cam.zoom}px sans-serif`;ctx.textAlign='center';
+  ctx.fillText('🚒 CORPO DE BOMBEIROS — ENTRADA ÚNICA',g.x,g.y);
+}
+function drawBuilding(b){
+  const z=b.ht;
+  poly([iso(b.x,b.y+b.h,0),iso(b.x+b.w,b.y+b.h,0),iso(b.x+b.w,b.y+b.h,z),iso(b.x,b.y+b.h,z)],shade(b.c,.72));
+  poly([iso(b.x+b.w,b.y,0),iso(b.x+b.w,b.y+b.h,0),iso(b.x+b.w,b.y+b.h,z),iso(b.x+b.w,b.y,z)],shade(b.c,.55));
+  poly([iso(b.x,b.y,z),iso(b.x+b.w,b.y,z),iso(b.x+b.w,b.y+b.h,z),iso(b.x,b.y+b.h,z)],shade(b.c,1.12));
+  // janelas
+  ctx.fillStyle='rgba(20,26,32,.8)';
+  const cols=Math.max(2,Math.floor(b.w/44)),rows=Math.max(1,Math.floor(z/34));
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
+    const wx=b.x+16+i*(b.w-32)/Math.max(1,cols-1),wz=14+j*32;
+    const p=iso(wx,b.y+b.h,wz);ctx.fillRect(p.x-5*cam.zoom,p.y-7*cam.zoom,10*cam.zoom,13*cam.zoom);}
+  if(b.fire){const p=iso(b.x+b.w/2,b.y+b.h,z+8);ctx.fillStyle='#fff';ctx.font=`bold ${17*cam.zoom}px sans-serif`;ctx.textAlign='center';ctx.fillText('🚒 BOMBEIROS',p.x,p.y);}
+}
+function drawCar(c){
+  const z=24,cs=Math.cos(c.ang),sn=Math.sin(c.ang);
+  const corner=(dx,dy,zz)=>iso(c.x+dx*cs-dy*sn,c.y+dx*sn+dy*cs,zz);
+  poly([corner(-c.w/2,c.h/2,0),corner(c.w/2,c.h/2,0),corner(c.w/2,c.h/2,z),corner(-c.w/2,c.h/2,z)],shade(c.c,.7));
+  poly([corner(-c.w/2,-c.h/2,z),corner(c.w/2,-c.h/2,z),corner(c.w/2,c.h/2,z),corner(-c.w/2,c.h/2,z)],shade(c.c,1.1));
+  poly([corner(-c.w/5,-c.h/2+4,z),corner(c.w/5,-c.h/2+4,z),corner(c.w/5,c.h/2-4,z),corner(-c.w/5,c.h/2-4,z)],'rgba(18,24,30,.9)');
+  if(c.dead){const p=corner(0,0,z+6);ctx.fillStyle='rgba(40,40,40,.55)';ctx.beginPath();ctx.arc(p.x,p.y,10*cam.zoom,0,7);ctx.fill();}
+  if(c.fire){const p=corner(0,c.h/2,12);ctx.fillStyle='#fff';ctx.font=`bold ${11*cam.zoom}px sans-serif`;ctx.textAlign='center';ctx.fillText('BOMBEIROS',p.x,p.y);}
+}
+function drawTree(t){
+  const p=iso(t.x,t.y,0),s=t.s*cam.zoom;
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(p.x,p.y,20*s,8*s,0,0,7);ctx.fill();
+  ctx.fillStyle='#5a4632';ctx.fillRect(p.x-3*s,p.y-26*s,6*s,26*s);
+  ctx.fillStyle='#3f6b2e';ctx.beginPath();ctx.arc(p.x,p.y-44*s,24*s,0,7);ctx.fill();
+  ctx.fillStyle='#4d7d38';ctx.beginPath();ctx.arc(p.x-12*s,p.y-32*s,16*s,0,7);ctx.arc(p.x+13*s,p.y-34*s,15*s,0,7);ctx.fill();
+}
+function drawPerson(e,isPlayer){
+  const p=iso(e.x,e.y,e.z||0),s=cam.zoom;
+  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(p.x,p.y,17*s,7*s,0,0,7);ctx.fill();
+  const bob=Math.abs(Math.sin(e.walk))*3*s,by=p.y-bob;
+  const skin=isPlayer?'#c9976b':'#8fa06a',cloth=isPlayer?'#2e3a2e':'#4c4438',pants=isPlayer?'#26303c':'#3a352c';
+  // pernas
+  ctx.strokeStyle=pants;ctx.lineWidth=7*s;ctx.lineCap='round';
+  const sw=Math.sin(e.walk)*9*s;
+  ctx.beginPath();ctx.moveTo(p.x,by-20*s);ctx.lineTo(p.x-6*s+sw*.4,by);ctx.moveTo(p.x,by-20*s);ctx.lineTo(p.x+6*s-sw*.4,by);ctx.stroke();
+  // mochila grande (atrás)
+  if(isPlayer){ctx.fillStyle='#5c6e3c';ctx.beginPath();ctx.roundRect(p.x-17*s,by-52*s,15*s,30*s,5*s);ctx.fill();
+    ctx.fillStyle='#6e8148';ctx.beginPath();ctx.roundRect(p.x-17*s,by-52*s,15*s,10*s,5*s);ctx.fill();}
+  // tronco
+  ctx.fillStyle=e.flash>0?'#e8e8e8':cloth;ctx.beginPath();ctx.roundRect(p.x-10*s,by-50*s,20*s,32*s,6*s);ctx.fill();
+  // cabeça
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(p.x,by-58*s,9*s,0,7);ctx.fill();
+  if(isPlayer){ctx.fillStyle='#222';ctx.beginPath();ctx.arc(p.x,by-62*s,9*s,Math.PI,0);ctx.fill();}
+  else{ctx.fillStyle='#5d1f1f';ctx.beginPath();ctx.arc(p.x+3*s,by-56*s,4*s,0,7);ctx.fill();}
+  // braços / arma apontando na direção da mira
+  const ax=Math.cos(e.ang),ay=Math.sin(e.ang);
+  const sx=(ax-ay)*0.866,sy=(ax+ay)*0.5;
+  ctx.strokeStyle=skin;ctx.lineWidth=6*s;
+  ctx.beginPath();ctx.moveTo(p.x,by-44*s);ctx.lineTo(p.x+sx*22*s,by-44*s+sy*22*s);ctx.stroke();
+  if(isPlayer){ctx.strokeStyle='#1a1a1a';ctx.lineWidth=5*s;
+    ctx.beginPath();ctx.moveTo(p.x+sx*14*s,by-46*s+sy*14*s);ctx.lineTo(p.x+sx*38*s,by-46*s+sy*38*s);ctx.stroke();}
+  else{ctx.beginPath();ctx.moveTo(p.x,by-44*s);ctx.lineTo(p.x-sx*16*s,by-30*s-sy*10*s);ctx.stroke();}
+  if(!isPlayer&&e.hp<90){ctx.fillStyle='#400';ctx.fillRect(p.x-16*s,by-76*s,32*s,5*s);
+    ctx.fillStyle='#d33';ctx.fillRect(p.x-16*s,by-76*s,32*s*clamp(e.hp/90,0,1),5*s);}
+}
+// ---------- ações ----------
+const msgEl=document.getElementById('msg');let msgT=0;
+function say(t){msgEl.textContent=t;msgT=4;}
+function shoot(){
+  if(!playing||dead||P.atkCd>0)return;
+  if(P.ammo<=0){say('Sem munição! Saqueie 🧰 pela cidade ou use o facão (F).');P.atkCd=.3;return;}
+  P.ammo--;P.atkCd=.22;shake=Math.max(shake,2.5);
+  const sp=820,spread=rand(-.02,.02),a=P.ang+spread;
+  bullets.push({x:P.x+Math.cos(a)*26,y:P.y+Math.sin(a)*26,z:(P.z||0)+44,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.75});
+  for(let i=0;i<4;i++)parts.push({x:P.x+Math.cos(a)*40,y:P.y+Math.sin(a)*40,z:(P.z||0)+44,vx:rand(-30,30),vy:rand(-30,30),life:.18,c:'#ffd76a',r:2.5});
+}
+function melee(){
+  if(!playing||dead||P.meleeCd>0)return;P.meleeCd=.42;
+  let hit=false;
+  for(const z of zombies){if(dist(P,z)<74&&Math.abs(((Math.atan2(z.y-P.y,z.x-P.x)-P.ang+Math.PI*3)%(Math.PI*2))-Math.PI)<1.2){
+    damageZombie(z,42);z.x+=Math.cos(P.ang)*26;z.y+=Math.sin(P.ang)*26;hit=true;}}
+  say(hit?'🔪 Facão certeiro!':'🔪 Você cortou o ar.');
+}
+function damageZombie(z,d){
+  z.hp-=d;z.flash=.12;
+  for(let i=0;i<7;i++)parts.push({x:z.x,y:z.y,z:34,vx:rand(-70,70),vy:rand(-70,70),life:.4,c:'#a01818',r:3});
+  if(z.hp<=0){z.dead=true;P.kills++;say('☠ Infectado abatido! Total: '+P.kills);
+    if(Math.random()<.45){const t=lootTypes[Math.floor(Math.random()*4)];loots.push({x:z.x,y:z.y,t,bob:0});}}
+}
+function toggleClimb(){
+  if(!playing||dead)return;
+  if(P.plat){P.plat=null;P.z=0;say('Você desceu.');return;}
+  let best=null,bd=1e9;
+  for(const pl of platforms){const cx=clamp(P.x,pl.x,pl.x+pl.w),cy=clamp(P.y,pl.y,pl.y+pl.h);
+    const d=Math.hypot(P.x-cx,P.y-cy);if(d<bd){bd=d;best=pl;}}
+  if(best&&bd<70){P.plat=best;P.z=best.z;P.x=clamp(P.x,best.x+16,best.x+best.w-16);P.y=clamp(P.y,best.y+16,best.y+best.h-16);
+    say('🧗 Você subiu no '+best.label+'! Atire de cima — infectados não alcançam.');}
+  else say('Nenhum carro/telhado perto para subir. Aproxime-se e aperte E / SUBIR.');
+}
+// ---------- atualização ----------
+function update(dt){
+  time+=dt;msgT-=dt;
+  if(msgT<-6){say(insideBase(P.x,P.y)?'🚒 Base segura: vida, fome e sede se recuperam aqui.':'Saqueie a cidade. Volte para a base dos Bombeiros para recuperar.');msgT=4;}
+  P.atkCd-=dt;P.meleeCd-=dt;P.hurtCd-=dt;
+  // movimento (teclas em espaço de tela -> mundo isométrico)
+  let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joyVec.x;
+  let my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joyVec.y;
+  const ml=Math.hypot(mx,my);
+  if(ml>.12){
+    mx/=Math.max(1,ml);my/=Math.max(1,ml);
+    // tela -> mundo: direita da tela = (+x,-y); baixo da tela = (+x,+y)
+    const wx=(mx+my*2)*.5,wy=(-mx+my*2)*.5,wl=Math.hypot(wx,wy)||1;
+    const sp=(P.plat?120:205)*dt;
+    const np=collide(P,P.x+wx/wl*sp,P.y+wy/wl*sp);
+    if(P.plat){np.x=clamp(np.x,P.plat.x+12,P.plat.x+P.plat.w-12);np.y=clamp(np.y,P.plat.y+12,P.plat.y+P.plat.h-12);}
+    P.x=np.x;P.y=np.y;P.walk+=dt*11;
+  }
+  // mira
+  const mw=screenToWorld(mouse.x,mouse.y);
+  P.ang=Math.atan2(mw.y-P.y,mw.x-P.x);
+  if(mouse.down)shoot();
+  // sobrevivência
+  const inBase=insideBase(P.x,P.y);
+  P.food=clamp(P.food-dt*(inBase?-2.2:.55),0,100);
+  P.water=clamp(P.water-dt*(inBase?-2.6:.8),0,100);
+  if(inBase)P.hp=clamp(P.hp+dt*3.2,0,100);
+  if(P.food<=0||P.water<=0)P.hp-=dt*2.2;
+  if(P.hp<=0&&!dead){dead=true;document.getElementById('dead').style.display='flex';
+    document.getElementById('deadInfo').textContent='Infectados abatidos: '+P.kills+' · Sobreviveu '+Math.floor(time)+'s';}
+  // loot
+  for(let i=loots.length-1;i>=0;i--){const l=loots[i];l.bob+=dt*3;
+    if(dist(P,l)<40&&!P.plat){
+      if(l.t.k==='food'){P.food=clamp(P.food+38,0,100);say('🍞 Comeu. Fome recuperada.');}
+      if(l.t.k==='water'){P.water=clamp(P.water+42,0,100);say('💧 Bebeu água. Sede recuperada.');}
+      if(l.t.k==='ammo'){P.ammo+=24;say('🧰 +24 de munição de rifle.');}
+      if(l.t.k==='med'){P.hp=clamp(P.hp+45,0,100);say('✚ Remédio usado. Vida recuperada.');}
+      loots.splice(i,1);if(loots.length<34)spawnLoot(14);
+    }}
+  // balas
+  for(let i=bullets.length-1;i>=0;i--){const b=bullets[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+    let gone=b.life<=0;
+    if(!gone)for(const z of zombies){if(!z.dead&&Math.hypot(z.x-b.x,z.y-b.y)<22){damageZombie(z,P.plat?58:46);gone=true;break;}}
+    if(gone)bullets.splice(i,1);}
+  // zumbis
+  for(const z of zombies){
+    if(z.dead)continue;z.flash-=dt;z.atkCd-=dt;
+    const d=dist(z,P);z.ang=Math.atan2(P.y-z.y,P.x-z.x);
+    if(d<760&&!(P.plat&&d<130)){ // de cima, não alcançam: rondam embaixo
+      const sp=z.sp*(d<240?1.35:1)*dt;
+      const np=collide(z,z.x+Math.cos(z.ang)*sp,z.y+Math.sin(z.ang)*sp);
+      z.x=np.x;z.y=np.y;z.walk+=dt*8;
+    }
+    if(d<38&&!P.plat&&z.atkCd<=0){z.atkCd=.85;
+      if(P.hurtCd<=0){P.hp-=rand(7,13);P.hurtCd=.35;shake=5;say('🧟 Um infectado te mordeu! Fuja, atire ou suba em algo.');}}
+  }
+  for(let i=zombies.length-1;i>=0;i--)if(zombies[i].dead)zombies.splice(i,1);
+  while(zombies.length<14)spawnZombie();
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)parts.splice(i,1);}
+  cam.x+=(P.x-cam.x)*Math.min(1,dt*5);cam.y+=(P.y-cam.y)*Math.min(1,dt*5);
+  shake=Math.max(0,shake-dt*16);
+  // HUD
+  const set=(id,v)=>document.getElementById(id).style.width=clamp(v,0,100)+'%';
+  set('hp',P.hp);set('food',P.food);set('water',P.water);
+  document.getElementById('vHp').textContent=Math.ceil(P.hp);
+  document.getElementById('vFood').textContent=Math.ceil(P.food);
+  document.getElementById('vWater').textContent=Math.ceil(P.water);
+  document.getElementById('vAmmo').textContent=P.ammo;
+  document.getElementById('vKills').textContent=P.kills;
+}
+// ---------- render ----------
+function render(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(shake)ctx.translate(rand(-shake,shake),rand(-shake,shake));
+  drawGround();drawFence();
+  const drawables=[];
+  for(const b of buildings)drawables.push({d:b.x+b.y+b.w+b.h,f:()=>drawBuilding(b)});
+  for(const c of cars)drawables.push({d:c.x+c.y+40,f:()=>drawCar(c)});
+  for(const t of trees)drawables.push({d:t.x+t.y,f:()=>drawTree(t)});
+  for(const l of loots)drawables.push({d:l.x+l.y,f:()=>{const p=iso(l.x,l.y,8+Math.sin(l.bob)*4);
+    ctx.fillStyle='rgba(255,215,106,.28)';ctx.beginPath();ctx.arc(p.x,p.y,17*cam.zoom,0,7);ctx.fill();
+    ctx.font=`${21*cam.zoom}px sans-serif`;ctx.textAlign='center';ctx.fillText(l.t.e,p.x,p.y+7*cam.zoom);}});
+  for(const z of zombies)drawables.push({d:z.x+z.y+30,f:()=>drawPerson(z,false)});
+  drawables.push({d:P.x+P.y+30+(P.plat?400:0),f:()=>drawPerson(P,true)});
+  drawables.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
+  // balas e partículas
+  ctx.strokeStyle='#ffe9a0';ctx.lineWidth=2.4;
+  for(const b of bullets){const p=iso(b.x,b.y,b.z),q=iso(b.x-b.vx*.022,b.y-b.vy*.022,b.z);
+    ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke();}
+  for(const p of parts){const s=iso(p.x,p.y,p.z);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(s.x,s.y,p.r*cam.zoom,0,7);ctx.fill();}
+  // vinheta + dano
+  const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.42,W/2,H/2,Math.max(W,H)*.78);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.5)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(P.hurtCd>.18){ctx.fillStyle='rgba(200,0,0,.20)';ctx.fillRect(0,0,W,H);}
+  // crosshair vermelho (como no vídeo)
+  ctx.strokeStyle='#f33';ctx.lineWidth=2;
+  const cx=mouse.x,cy=mouse.y;
+  ctx.beginPath();ctx.arc(cx,cy,13,0,7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-20,cy);ctx.lineTo(cx-6,cy);ctx.moveTo(cx+6,cy);ctx.lineTo(cx+20,cy);
+  ctx.moveTo(cx,cy-20);ctx.lineTo(cx,cy-6);ctx.moveTo(cx,cy+6);ctx.lineTo(cx,cy+20);ctx.stroke();
+  ctx.fillStyle='#f33';ctx.fillRect(cx-1.5,cy-1.5,3,3);
+  drawMap();
+}
+function drawMap(){
+  const s=128/WORLD;mctx.clearRect(0,0,128,128);
+  mctx.fillStyle='#33402c';mctx.fillRect(0,0,128,128);
+  mctx.fillStyle='#555';mctx.fillRect(1300*s-3,0,6,128);mctx.fillRect(0,1300*s-3,128,6);
+  mctx.fillStyle='#c22';mctx.fillRect(base.x*s,base.y*s,base.w*s,base.h*s);
+  mctx.fillStyle='#ffd76a';for(const l of loots)mctx.fillRect(l.x*s-1,l.y*s-1,2,2);
+  mctx.fillStyle='#7c3';for(const z of zombies){mctx.beginPath();mctx.arc(z.x*s,z.y*s,2.4,0,7);mctx.fill();}
+  mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(P.x*s,P.y*s,3.6,0,7);mctx.fill();
+  mctx.strokeStyle='#f33';mctx.stroke();
+  mctx.fillStyle='#fff';mctx.font='bold 9px sans-serif';mctx.fillText('🚒 BASE',base.x*s,base.y*s-3);
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(playing&&!dead)update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+// ---------- controles ----------
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;
+  if(e.key.toLowerCase()==='f')melee();
+  if(e.key.toLowerCase()==='e')toggleClimb();
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+cv.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;});
+cv.addEventListener('mousedown',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.down=true;});
+addEventListener('mouseup',()=>mouse.down=false);
+addEventListener('wheel',e=>{cam.zoom=clamp(cam.zoom*(e.deltaY<0?1.1:.9),.55,1.9);},{passive:true});
+// toque: mirar arrastando na tela + pinça para zoom
+let touches=new Map(),pinchD=0;
+cv.addEventListener('touchstart',e=>{e.preventDefault();
+  for(const t of e.changedTouches)touches.set(t.identifier,{x:t.clientX,y:t.clientY});
+  if(touches.size===1){const t=[...touches.values()][0];mouse.x=t.x;mouse.y=t.y;}
+  if(touches.size===2){const v=[...touches.values()];pinchD=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);}
+},{passive:false});
+cv.addEventListener('touchmove',e=>{e.preventDefault();
+  for(const t of e.changedTouches)if(touches.has(t.identifier))touches.set(t.identifier,{x:t.clientX,y:t.clientY});
+  if(touches.size===1){const t=[...touches.values()][0];mouse.x=t.x;mouse.y=t.y;}
+  if(touches.size===2){const v=[...touches.values()];const d=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);
+    if(pinchD)cam.zoom=clamp(cam.zoom*d/pinchD,.55,1.9);pinchD=d;}
+},{passive:false});
+const endTouch=e=>{for(const t of e.changedTouches)touches.delete(t.identifier);pinchD=0;};
+cv.addEventListener('touchend',endTouch);cv.addEventListener('touchcancel',endTouch);
+// joystick virtual
+const joy=document.getElementById('joy'),stick=document.getElementById('stick');let joyId=null;
+function joyMove(e){
+  const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=44;
+  if(d>max){dx*=max/d;dy*=max/d;}
+  stick.style.left=(37+dx)+'px';stick.style.top=(37+dy)+'px';
+  joyVec.x=dx/max;joyVec.y=dy/max;
+}
+joy.addEventListener('touchstart',e=>{e.preventDefault();joyId=e.changedTouches[0].identifier;joyMove(e.changedTouches[0]);},{passive:false});
+joy.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===joyId)joyMove(t);},{passive:false});
+const joyEnd=e=>{for(const t of e.changedTouches)if(t.identifier===joyId){joyId=null;joyVec.x=joyVec.y=0;stick.style.left='37px';stick.style.top='37px';}};
+joy.addEventListener('touchend',joyEnd);joy.addEventListener('touchcancel',joyEnd);
+joy.addEventListener('mousedown',e=>{joyId='mouse';joyMove(e);});
+addEventListener('mousemove',e=>{if(joyId==='mouse')joyMove(e);});
+addEventListener('mouseup',()=>{if(joyId==='mouse'){joyId=null;joyVec.x=joyVec.y=0;stick.style.left='37px';stick.style.top='37px';}});
+// botões
+function bindBtn(id,down,up){
+  const el=document.getElementById(id);
+  el.addEventListener('touchstart',e=>{e.preventDefault();down();},{passive:false});
+  el.addEventListener('touchend',e=>{e.preventDefault();up&&up();},{passive:false});
+  el.addEventListener('mousedown',e=>{e.preventDefault();down();});
+  el.addEventListener('mouseup',()=>up&&up());
+}
+bindBtn('bShoot',()=>mouse.down=true,()=>mouse.down=false);
+bindBtn('bMelee',()=>melee());
+bindBtn('bAct',()=>toggleClimb());
+bindBtn('bZoomIn',()=>cam.zoom=clamp(cam.zoom*1.18,.55,1.9));
+bindBtn('bZoomOut',()=>cam.zoom=clamp(cam.zoom/1.18,.55,1.9));
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';playing=true;say('Saia pelo portão ao sul, saqueie a cidade e volte vivo.');};
+document.getElementById('play2').onclick=()=>location.reload();
+</script>
+</body>
+</html>
