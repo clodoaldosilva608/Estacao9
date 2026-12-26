@@ -1,0 +1,14 @@
+name: Sistema / feature
+description: Propor um sistema ou funcionalidade nova
+labels: [enhancement]
+body:
+  - type: textarea
+    id: proposta
+    attributes: {label: Proposta, description: O que é, por que importa para o jogo e como joga}
+    validations: {required: true}
+  - type: textarea
+    id: escopo
+    attributes: {label: Escopo do primeiro incremento, description: O menor passo jogável/testável}
+  - type: textarea
+    id: doc
+    attributes: {label: Documento do sistema, description: Link ou rascunho em Documentation/Systems/}

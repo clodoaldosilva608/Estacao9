@@ -1,0 +1,15 @@
+name: Bug
+description: Algo quebrou ou se comporta errado
+labels: [bug]
+body:
+  - type: textarea
+    id: descricao
+    attributes: {label: O que aconteceu?, description: Descreva o problema e o comportamento esperado}
+    validations: {required: true}
+  - type: textarea
+    id: reproduzir
+    attributes: {label: Como reproduzir, description: Passos numerados}
+    validations: {required: true}
+  - type: input
+    id: ambiente
+    attributes: {label: Ambiente, description: "Aparelho, navegador/sistema, versão/commit"}

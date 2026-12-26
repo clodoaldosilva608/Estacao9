@@ -1,0 +1,11 @@
+name: Visual / arte
+description: Melhorar visual, arte, animação ou áudio
+labels: [visual]
+body:
+  - type: textarea
+    id: proposta
+    attributes: {label: Proposta visual, description: O que mudar e qual referência (sem assets de terceiros)}
+    validations: {required: true}
+  - type: textarea
+    id: impacto
+    attributes: {label: Impacto em performance/mobile}
