@@ -1,5 +1,7 @@
 # ESTAÇÃO 9
 
+![ESTAÇÃO 9 — cidade abandonada, sobrevivente e base cercada](assets/banner-estacao9.webp)
+
 > **Survival / extraction RPG-shooter pós-apocalíptico de mundo aberto**, ambientado em **2049** na fictícia **República de Alvorada**, ao redor de uma instalação militar/científica abandonada — a **Estação 9** — e do patógeno que escapou dela.
 >
 > Engine oficial: **Unreal Engine 5** (UE5.7/5.8) · **C++ + Blueprints** · multiplayer com servidor dedicado · PC, PS5, Xbox, Steam/Epic.
