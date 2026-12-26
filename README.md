@@ -46,7 +46,7 @@ Em 26/12/2026 o dono do projeto definiu, com vídeos de referência do jogo **Hu
 - **Base em local estratégico** (no vídeo, um Corpo de Bombeiros): área coberta para armazenamento/oficina, área aberta para **agricultura**, **grade/cerca de segurança**, **entrada única** defensável, localização central no mapa e próxima dos acampamentos de sobreviventes.
 - **Veículos utilizáveis** (picape com carga, caminhões de bombeiro), **cavalo** como montaria, **conversa com sobreviventes e acampamentos** (líderes, missões, reputação) e exploração/loot contínuos pela cidade.
 
-> ⚠️ **Decisão a reconciliar:** as especificações originais do projeto (seções 5–7) foram desenhadas como RPG-shooter de mundo aberto em Unreal Engine 5, sem fechar a câmera. A referência HumanitZ fixa a apresentação isométrica/top-down. Antes da primeira implementação de câmera/personagem, registrar em `Documentation/Architecture/` a decisão final de câmera (isométrica fixa, isométrica com rotação, ou híbrida) e atualizar os documentos afetados. Nenhum sistema deve ser implementado assumindo a câmera antiga.
+> ✅ **Decisão do dono do projeto (26/12/2026): “Quero exatamente como no vídeo que te mandei.”** A referência HumanitZ é **especificação vinculante** de apresentação e gameplay do ESTAÇÃO 9: câmera isométrica/top-down com zoom, personagem com mochila grande, combate corpo a corpo e com rifle, subir em veículos e telhados, base em local estratégico com entrada única/cerca/agricultura, veículos e cavalo utilizáveis, acampamentos com conversa/reputação e exploração/loot pela cidade abandonada. Onde as especificações originais divergirem dessa referência, **vale o vídeo**. “Exatamente como no vídeo” significa o mesmo estilo, câmera, loop e sensação de jogo — com mundo, história, nome, personagens e assets próprios do ESTAÇÃO 9 (nenhum asset, nome ou conteúdo de terceiros é copiado).
 
 ## 3. Pilares de design
 
@@ -244,7 +244,7 @@ Roadmap de referência das iterações de design: **~24 meses** até uma versão
 
 | Fase | Entrega |
 |---|---|
-| **0. Fundação** | Este repositório, documentação mestre, projeto UE5, módulo `Core`, decisão de câmera |
+| **0. Fundação** | Este repositório, documentação mestre, projeto UE5, módulo `Core`, câmera conforme o vídeo de referência |
 | **1. Protótipo jogável** | Personagem, câmera isométrica, movimento, uma região pequena, loot básico |
 | **2. Sobrevivência** | Fome/sede/saúde/contaminação, inventário, crafting básico |
 | **3. Combate e IA** | Armas, corpo a corpo, criaturas/infectados, furtividade |
@@ -275,7 +275,7 @@ Diretrizes definidas no projeto:
 
 **Pendente de decisão/consolidação:**
 
-- [ ] Câmera final (isométrica fixa × rotacionável × híbrida) — registrar ADR.
+- [x] Câmera/apresentação: exatamente como o vídeo de referência (HumanitZ), decisão do dono em 26/12/2026 — ADR-0001.
 - [ ] Importar/consolidar o starter kit e os documentos das conversas de design (`ARCHITECTURE` v2.0, GDD, roadmap mestre) atualizando-os para Unreal + referência HumanitZ.
 - [ ] `Assets/` × `Content/` do Unreal (seção 8).
 - [ ] Visibilidade do repositório (manter privado × abrir) e licença (seção 16).
