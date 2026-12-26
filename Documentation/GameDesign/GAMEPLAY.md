@@ -4,7 +4,7 @@
 
 ## Conceito
 
-Survival/extraction RPG-shooter pós-apocalíptico de mundo aberto, 2049, República de Alvorada (fictícia), ao redor da instalação abandonada Estação 9 e do patógeno que escapou dela. Influências: S.T.A.L.K.E.R., Escape from Tarkov, DayZ, Metro, The Division; referência visual/de gameplay **vinculante** por decisão do dono (26/12/2026, “exatamente como no vídeo”): HumanitZ — câmera isométrica/top-down com zoom, personagem com mochila grande, combate corpo a corpo e com rifle, subir em veículos/telhados, base estratégica com entrada única/cerca/agricultura, veículos e cavalo utilizáveis, acampamentos com conversa/reputação, exploração/loot pela cidade abandonada. Onde divergir, vale o vídeo; mundo/história/assets próprios.
+Survival/extraction RPG-shooter pós-apocalíptico de mundo aberto, 2049, República de Alvorada (fictícia), ao redor da instalação abandonada Estação 9 e do patógeno que escapou dela. Influências: S.T.A.L.K.E.R., Escape from Tarkov, DayZ, Metro, The Division. Apresentação/gameplay: câmera isométrica/top-down com zoom, personagem com mochila grande, combate corpo a corpo e com rifle, subir em veículos/telhados, base estratégica com entrada única/cerca/agricultura, veículos e cavalo utilizáveis, acampamentos com conversa/reputação, exploração/loot pela cidade abandonada; mundo/história/assets próprios.
 
 ## Loop principal
 

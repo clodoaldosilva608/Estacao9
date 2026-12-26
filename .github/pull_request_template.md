@@ -21,4 +21,4 @@
 
 ## Como testei
 
-<!-- Passos, aparelho/navegador, resultado. Prints/vídeo ajudam muito em mudança visual. -->
+<!-- Passos, aparelho/navegador, resultado. Prints ajudam muito em mudança visual. -->

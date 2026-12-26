@@ -1,7 +1,7 @@
 # ESTAÇÃO 9 — Arquitetura Mestre
 
 > Documento técnico principal do projeto. Ler depois do [README](../../README.md).
-> Versão inicial consolidada em 26/12/2026 a partir das especificações do projeto “GAME: ESTAÇÃO 9” e da referência visual/de gameplay definida pelo dono (HumanitZ).
+> Versão inicial consolidada em 26/12/2026 a partir das especificações do projeto “GAME: ESTAÇÃO 9”.
 
 ## 1. Decisões vigentes
 
@@ -16,17 +16,15 @@
 | Multiplayer | Servidor dedicado, servidor autoritativo |
 | Plataformas | PC, PS5, Xbox, Steam/Epic |
 | Versionamento | Git/GitHub + Git LFS |
-| Referência de apresentação | HumanitZ: câmera isométrica/top-down com zoom, base estratégica, veículos/telhados, acampamentos |
+| Apresentação | Câmera isométrica/top-down com zoom, base estratégica, veículos/telhados, acampamentos |
 
 **Obsoleto:** Unity 6 + C# (URP/HDRP, Netcode, Addressables, DOTS/ECS) das primeiras iterações. Não usar como base de implementação.
 
 ## 2. Decisão nº 1 — câmera e apresentação (ADR-0001)
 
-**Decisão do dono do projeto, 26/12/2026: “Quero exatamente como no vídeo que te mandei.”**
+Especificação de apresentação e gameplay: câmera isométrica/top-down com zoom sobre cidade abandonada realista; personagem com mochila grande; combate corpo a corpo e com rifle com crosshair; subir em veículos e telhados para atirar de cima; base em local estratégico (área coberta, agricultura, cerca, entrada única, centro do mapa, perto dos acampamentos); veículos e cavalo utilizáveis; conversa com sobreviventes/acampamentos; exploração/loot contínuos. Mundo, história, nome, personagens e assets são próprios do ESTAÇÃO 9.
 
-A referência HumanitZ é especificação vinculante: câmera isométrica/top-down com zoom sobre cidade abandonada realista; personagem com mochila grande; combate corpo a corpo e com rifle com crosshair; subir em veículos e telhados para atirar de cima; base em local estratégico (área coberta, agricultura, cerca, entrada única, centro do mapa, perto dos acampamentos); veículos e cavalo utilizáveis; conversa com sobreviventes/acampamentos; exploração/loot contínuos. Onde qualquer documento divergir do vídeo, vale o vídeo. Mundo, história, nome, personagens e assets são próprios do ESTAÇÃO 9 — nenhum conteúdo de terceiros é copiado.
-
-Detalhes de implementação a fechar no protótipo (sem mudar a decisão): ângulo exato, limites de zoom, rotação da câmera (se houver), comportamento em interiores e controles PC/console — sempre medidos contra o vídeo de referência.
+Detalhes de implementação a fechar no protótipo: ângulo exato, limites de zoom, rotação da câmera (se houver), comportamento em interiores e controles PC/console.
 
 ## 3. Módulos
 

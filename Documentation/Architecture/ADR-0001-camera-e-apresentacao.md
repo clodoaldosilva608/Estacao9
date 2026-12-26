@@ -1,21 +1,20 @@
-# ADR-0001 — Câmera e apresentação exatamente como o vídeo de referência
+# ADR-0001 — Câmera e apresentação isométrica
 
 - **Data:** 26/12/2026
-- **Decisor:** dono do projeto (Clodoaldo Silva)
-- **Decisão, nas palavras dele:** “Quero exatamente como no vídeo que te mandei.”
+- **Status:** vigente
 
 ## Contexto
 
-O dono enviou dois vídeos do jogo HumanitZ como referência do ESTAÇÃO 9: sobrevivência zumbi em câmera isométrica/top-down com zoom, cidade abandonada realista, personagem com mochila grande, combate corpo a corpo e com rifle, subir em veículos e telhados, base em local estratégico (Corpo de Bombeiros: área coberta, agricultura, cerca, entrada única, centro do mapa, perto dos acampamentos), veículos e cavalo utilizáveis, conversa com sobreviventes/acampamentos e exploração/loot.
+O ESTAÇÃO 9 é um survival/extraction em mundo aberto. A apresentação precisa dar leitura tática do entorno, dos infectados, do loot e das rotas de fuga, sem perder o detalhamento da cidade abandonada.
 
 ## Decisão
 
-A referência do vídeo é **especificação vinculante** de apresentação e gameplay. Onde qualquer documento do projeto divergir do vídeo, vale o vídeo.
+Câmera **isométrica/top-down com zoom** sobre cidade abandonada realista; personagem com mochila grande; combate corpo a corpo e com rifle com crosshair; subir em veículos e telhados para atirar de cima; base em local estratégico (área coberta, agricultura, cerca, entrada única, centro do mapa, perto dos acampamentos); veículos e cavalo utilizáveis; conversa com sobreviventes/acampamentos; exploração/loot contínuos.
 
-“Exatamente como no vídeo” = mesmo estilo, câmera, loop e sensação de jogo, com mundo, história, nome, personagens e assets **próprios** do ESTAÇÃO 9. Nenhum asset, nome ou conteúdo de terceiros é copiado.
+Mundo, história, nome, personagens e assets são próprios do ESTAÇÃO 9.
 
 ## Consequências
 
-- Câmera isométrica/top-down com zoom é requisito do protótipo (Fase 1), medida contra o vídeo.
+- Câmera isométrica/top-down com zoom é requisito do protótipo (Fase 1).
 - Sistemas de personagem, combate, base, veículos/montarias e acampamentos são desenhados para essa câmera e esse loop.
 - Detalhes finos (ângulo, zoom, rotação, interiores, controles) são fechados no protótipo sem reabrir esta decisão.
