@@ -1,0 +1,293 @@
+# ESTAÇÃO 9
+
+> **Survival / extraction RPG-shooter pós-apocalíptico de mundo aberto**, ambientado em **2049** na fictícia **República de Alvorada**, ao redor de uma instalação militar/científica abandonada — a **Estação 9** — e do patógeno que escapou dela.
+>
+> Engine oficial: **Unreal Engine 5** (UE5.7/5.8) · **C++ + Blueprints** · multiplayer com servidor dedicado · PC, PS5, Xbox, Steam/Epic.
+>
+> Este repositório é a **fonte única da verdade** do projeto: documentação primeiro, implementação em incrementos pequenos, um sistema por vez, com testes e commits Git.
+
+---
+
+## Sumário
+
+1. [Visão do jogo](#1-visão-do-jogo)
+2. [Referência visual e de gameplay](#2-referência-visual-e-de-gameplay)
+3. [Pilares de design](#3-pilares-de-design)
+4. [Mundo e narrativa](#4-mundo-e-narrativa)
+5. [Gameplay](#5-gameplay)
+6. [Stack técnica](#6-stack-técnica)
+7. [Arquitetura modular](#7-arquitetura-modular)
+8. [Estrutura do repositório](#8-estrutura-do-repositório)
+9. [Documentação](#9-documentação)
+10. [Fluxo de trabalho](#10-fluxo-de-trabalho)
+11. [Padrões de código](#11-padrões-de-código)
+12. [Como começar (desenvolvimento)](#12-como-começar-desenvolvimento)
+13. [Roadmap](#13-roadmap)
+14. [Monetização](#14-monetização)
+15. [Estado atual e decisões](#15-estado-atual-e-decisões)
+16. [Licença e propriedade](#16-licença-e-propriedade)
+
+---
+
+## 1. Visão do jogo
+
+**ESTAÇÃO 9** é um jogo de sobrevivência e extração em mundo aberto, de escala ambiciosa (referência AAA), no qual o jogador explora uma região devastada por um patógeno, saqueia, constrói base, negocia com facções, enfrenta criaturas mutantes e outros jogadores em zonas de extração PvE/PvP — e precisa sair vivo com o que coletou.
+
+Influências declaradas do projeto: **S.T.A.L.K.E.R.**, **Escape from Tarkov**, **DayZ**, **Metro**, **The Division** — e, como referência visual/de gameplay mais recente definida pelo dono do projeto, **HumanitZ** (ver seção 2).
+
+O coração do jogo é a tensão entre **risco e recompensa**: cada incursão pode render equipamento raro, mas morrer significa perder o que foi levado/coletado. A base do jogador, as facções e a economia viva dão motivo para voltar — e para sair de novo.
+
+## 2. Referência visual e de gameplay
+
+Em 26/12/2026 o dono do projeto definiu, com vídeos de referência do jogo **HumanitZ**, como o game deve se apresentar e jogar:
+
+- **Câmera isométrica/top-down com zoom**, cidade abandonada realista e detalhada: ruas rachadas, carros destruídos, vegetação tomando as construções, destroços e corpos pelo cenário.
+- Personagem com **mochila grande**, combate **corpo a corpo e com rifle**, mira com crosshair, possibilidade de **subir em veículos e telhados** para atirar de posição elevada.
+- **Base em local estratégico** (no vídeo, um Corpo de Bombeiros): área coberta para armazenamento/oficina, área aberta para **agricultura**, **grade/cerca de segurança**, **entrada única** defensável, localização central no mapa e próxima dos acampamentos de sobreviventes.
+- **Veículos utilizáveis** (picape com carga, caminhões de bombeiro), **cavalo** como montaria, **conversa com sobreviventes e acampamentos** (líderes, missões, reputação) e exploração/loot contínuos pela cidade.
+
+> ⚠️ **Decisão a reconciliar:** as especificações originais do projeto (seções 5–7) foram desenhadas como RPG-shooter de mundo aberto em Unreal Engine 5, sem fechar a câmera. A referência HumanitZ fixa a apresentação isométrica/top-down. Antes da primeira implementação de câmera/personagem, registrar em `Documentation/Architecture/` a decisão final de câmera (isométrica fixa, isométrica com rotação, ou híbrida) e atualizar os documentos afetados. Nenhum sistema deve ser implementado assumindo a câmera antiga.
+
+## 3. Pilares de design
+
+1. **Sobrevivência real** — fome, sede, saúde, radiação/contaminação e doenças são sistemas vivos, não barras decorativas.
+2. **Gunplay tático** — armas com comportamento, manutenção e munição que importam; combate recompensa posicionamento (inclusive altura: telhados e veículos).
+3. **Loot e crafting** — saquear, desmontar, fabricar e melhorar equipamento é o motor da progressão.
+4. **Mundo vivo** — clima dinâmico, ciclo dia/noite, ecossistema com criaturas mutantes e simulação contínua da região.
+5. **Facções e reputação** — escolhas têm consequência; acampamentos e facções reagem ao jogador.
+6. **Economia e comércio** — traders, preços dinâmicos e escassez real.
+7. **Base building** — escolher, fortificar e defender um local (entrada única, cerca, agricultura, armazenamento).
+8. **Veículos e montarias** — transporte, carga e fuga fazem parte do loop.
+9. **Extração PvE/PvP** — zonas de alto risco/alta recompensa com ponto de extração.
+10. **Sem pay-to-win** — monetização nunca vende vantagem de gameplay (ver seção 14).
+
+## 4. Mundo e narrativa
+
+- **Ano:** 2049.
+- **Local:** República de Alvorada (país fictício), região ao redor da instalação **Estação 9** — complexo militar/científico abandonado de onde um patógeno escapou.
+- **Regiões do mapa:** zonas urbanas abandonadas, instalações industriais/militares, áreas rurais e florestais, acampamentos de sobreviventes e a zona de contaminação ao redor da Estação 9 (detalhar em `Documentation/GameDesign/WORLD.md`).
+- **Facções:** grupos de sobreviventes, militares remanescentes, cultos/colecionadores do patógeno e comerciantes — cada um com território, reputação e missões (detalhar em `Documentation/GameDesign/`).
+- **Criaturas:** fauna mutante e infectados em escalas de ameaça, incluindo chefes (bosses) de região.
+- **Narrativa:** descoberta progressiva do que aconteceu na Estação 9 por meio de missões, documentos, ambientes e NPCs (detalhar em `Documentation/Narrative/`).
+
+> Os detalhes de regiões, facções, personagens/classes, arsenal (120+ armas citadas nas iterações de design), chefes e temporadas foram expandidos nas conversas de design do projeto e devem ser consolidados nos documentos de `Documentation/` antes de virarem implementação. O que está neste README é o núcleo decidido; o restante é material de design a validar.
+
+## 5. Gameplay
+
+### 5.1 Loop principal
+
+1. **Preparar** na base: equipamento, comida, água, remédios, munição.
+2. **Incursionar**: explorar, saquear, caçar, negociar, cumprir missões.
+3. **Sobreviver**: fome/sede/saúde/contaminação, clima, noite, criaturas e outros jogadores.
+4. **Extrair ou voltar** com o loot — morrer custa o que foi levado/coletado.
+5. **Investir**: melhorar base, equipamento, reputação e economia; desbloquear incursões mais profundas e perigosas (rumo à Estação 9).
+
+### 5.2 Sistemas de gameplay
+
+| Sistema | Resumo |
+|---|---|
+| Sobrevivência | Fome, sede, saúde, radiação/contaminação, doenças, temperatura/clima |
+| Combate | Armas de fogo táticas, corpo a corpo, posicionamento/altura, furtividade |
+| Inventário e loot | Peso/volume, mochila, contêineres, loot por raridade e região |
+| Crafting | Receitas, bancadas, desmontagem, reparo e melhoria de equipamento |
+| Base building | Local estratégico, cerca/entrada única, agricultura, armazenamento, defesa |
+| Veículos/montarias | Picape com carga, veículos especiais, cavalo; combustível e manutenção |
+| Facções/reputação | Acampamentos, líderes, missões, consequências |
+| Missões (quests) | Principais, secundárias, de facção e eventos dinâmicos |
+| Economia | Traders, preços dinâmicos, escassez, comércio entre jogadores |
+| Mundo vivo | Clima dinâmico, dia/noite, ecossistema mutante, simulação da região |
+| Extração | Zonas PvE/PvP de alto risco com pontos de extração |
+| Progressão | Personagem/classes, habilidades, temporadas (sem pay-to-win) |
+
+## 6. Stack técnica
+
+| Área | Decisão oficial |
+|---|---|
+| Engine | **Unreal Engine 5** (UE5.7/5.8) |
+| Linguagens | **C++** (sistemas) + **Blueprints** (conteúdo/cola) |
+| Gameplay framework | **Gameplay Ability System (GAS)** |
+| Input | **Enhanced Input** |
+| UI | **Common UI** |
+| Mundo | **World Partition** (streaming), **Lumen** (iluminação), **Nanite** (geometria) |
+| VFX | **Niagara** |
+| Áudio | **MetaSounds** |
+| Física/destruição | **Chaos** |
+| IA em massa | **Mass AI** (+ Behavior Trees/EQS para IA individual) |
+| Personagens | **MetaHuman** (quando aplicável) |
+| Multiplayer | **Servidor dedicado**, replicação autoritativa no servidor |
+| Plataformas-alvo | PC, PS5, Xbox, Steam/Epic |
+| Versionamento | **Git + GitHub**, com **Git LFS** para assets binários |
+
+> ❌ **Obsoleto:** as primeiras iterações do projeto usavam **Unity 6 + C#** (URP/HDRP, Netcode for GameObjects, Addressables, DOTS/ECS). Essa direção foi **substituída** pela Unreal Engine 5. Documentos antigos de Unity/C# **não devem** guiar implementação; se algum for importado para este repositório, deve ser marcado como obsoleto e atualizado antes do uso.
+
+## 7. Arquitetura modular
+
+O código é organizado em módulos com responsabilidades claras, comunicação **orientada a eventos** e design **data-driven** (DataAssets/DataTables — sem valores hardcoded):
+
+| Módulo | Responsabilidade |
+|---|---|
+| `Core` | Fundação: tipos, utilidades, eventos globais, configuração |
+| `Player` | Personagem, movimento, câmera, estados do jogador |
+| `Combat` | Armas, dano, balística, corpo a corpo |
+| `Inventory` | Itens, mochila, contêineres, loot |
+| `AI` | Criaturas, NPCs, percepção, comportamento |
+| `World` | Regiões, clima, dia/noite, contaminação, eventos do mundo |
+| `Quest` | Missões, objetivos, recompensas |
+| `Economy` | Traders, preços, comércio |
+| `Faction` | Facções, reputação, acampamentos |
+| `Multiplayer` | Sessão, replicação, servidor dedicado, extração |
+| `UI` | HUD, menus, inventário visual, mapa |
+| `Save` | Persistência de personagem, base e mundo |
+| `Audio` | MetaSounds, ambientes, mixagem |
+| `VFX` | Niagara, efeitos de combate e ambiente |
+
+Detalhes, diagramas e decisões de arquitetura vivem em [`Documentation/Architecture/ARCHITECTURE.md`](Documentation/Architecture/ARCHITECTURE.md) — o documento técnico principal, lido logo depois deste README.
+
+## 8. Estrutura do repositório
+
+```text
+Estacao9/
+├── README.md                  ← você está aqui (ponto de entrada)
+├── .gitignore                 ← regras do Unreal Engine + Git LFS
+├── Documentation/
+│   ├── Architecture/          ← ARCHITECTURE.md e decisões técnicas (ADR)
+│   ├── Systems/               ← SYSTEMS.md e um documento por sistema
+│   ├── GameDesign/            ← GAMEPLAY.md, CHARACTERS.md, WORLD.md,
+│   │                            ECONOMY.md, AI.md, UI.md, MULTIPLAYER.md
+│   ├── Art/                   ← direção de arte, referências visuais
+│   ├── Audio/                 ← direção de áudio
+│   ├── Narrative/             ← história, facções, missões
+│   └── Roadmap/               ← ROADMAP.md e planejamento por fases
+├── Source/                    ← código C++ do projeto Unreal (módulos da seção 7)
+├── Assets/                    ← conteúdo do jogo (Blueprints, mapas, materiais…)
+├── Tests/                     ← testes automatizados
+├── Builds/                    ← artefatos de build (não versionar binários grandes; ver .gitignore)
+└── Reports/                   ← relatórios de validação, performance e playtests
+```
+
+> Observação: em projetos Unreal, a pasta `Content/` é onde a engine guarda os assets. Ao criar o projeto `.uproject`, decidir e registrar se `Assets/` será renomeada/linkada para `Content/` ou se o conteúdo viverá em `Content/` e `Assets/` guardará fontes (arquivos-fonte de arte). Registrar a decisão em `Documentation/Architecture/`.
+
+## 9. Documentação
+
+Ordem de leitura para quem entra no projeto (humano ou IA):
+
+1. **Este README** — visão geral e regras do repositório.
+2. [`Documentation/Architecture/ARCHITECTURE.md`](Documentation/Architecture/ARCHITECTURE.md) — arquitetura mestre.
+3. `Documentation/Systems/SYSTEMS.md` — mapa dos sistemas.
+4. `Documentation/GameDesign/GAMEPLAY.md` — design de gameplay.
+5. `Documentation/Roadmap/ROADMAP.md` — fases e prioridades.
+
+Documentos previstos (criar conforme cada sistema entrar em pauta — documentação primeiro, código depois):
+
+- `Documentation/GameDesign/CHARACTERS.md` · `WORLD.md` · `ECONOMY.md` · `AI.md` · `UI.md` · `MULTIPLAYER.md`
+- `Documentation/Architecture/` — ADRs (Architecture Decision Records) numerados
+- `CONTRIBUTING.md` — guia de contribuição
+- Guia para agentes de IA implementadores (escopo, limites e checklist por tarefa)
+
+## 10. Fluxo de trabalho
+
+O projeto segue **documentação primeiro** e implementação em incrementos pequenos:
+
+1. **Especificar** — o sistema é descrito em `Documentation/` (objetivo, regras, dados, testes de aceite).
+2. **Implementar um sistema por vez** — escopo fechado, sem misturar sistemas no mesmo incremento.
+3. **Testar** — testes automatizados em `Tests/` + validação jogável do incremento.
+4. **Commitar** — commits Git pequenos e descritivos; nada de “big bang”.
+5. **Validar** — o dono do projeto valida o resultado antes do próximo sistema.
+6. **Atualizar a documentação** — se a implementação mudar uma decisão, o documento muda junto, no mesmo commit/PR.
+
+Papéis definidos no projeto:
+
+- **Dono do projeto** — visão, decisões finais e validação.
+- **Arquitetura/revisão** — desenho dos sistemas e revisão do que foi implementado.
+- **Implementação (humano ou IA, ex.: Claude Code)** — executa incrementos a partir da documentação deste repositório, que é a fonte única da verdade.
+
+Regras de ouro:
+
+- Nada de implementar sistema sem documento aprovado.
+- Nada de valor hardcoded: balanceamento vive em DataAssets/DataTables.
+- Nada de asset/binário grande fora do Git LFS.
+- Decisão mudou? Registra ADR e atualiza os documentos afetados.
+
+## 11. Padrões de código
+
+- **SOLID** e separação clara entre módulos (seção 7); comunicação entre módulos por eventos/interfaces, não por acoplamento direto.
+- **Data-driven**: itens, armas, receitas, preços e parâmetros de balanceamento em DataAssets/DataTables.
+- **Nomenclatura** consistente com as convenções Unreal/C++ (prefixos `A`, `U`, `F`, `E`, `I`; nomes descritivos em inglês no código, documentação em português).
+- **Servidor autoritativo**: em multiplayer, o servidor decide; cliente prevê e apresenta.
+- **Testes** acompanham cada sistema; regressão quebra o incremento, não o jogo.
+- **Performance é requisito**: orçamento de frame por plataforma definido em `Documentation/Architecture/`; World Partition, Nanite e Lumen usados com medição, não por fé.
+
+## 12. Como começar (desenvolvimento)
+
+> Estado: repositório recém-criado com documentação e estrutura. Ainda **não há projeto Unreal (.uproject) nem código** — o primeiro incremento técnico é criar o projeto UE5 e o módulo `Core` (ver Roadmap).
+
+Pré-requisitos previstos:
+
+- Unreal Engine **5.7/5.8** (Epic Games Launcher)
+- Visual Studio 2022 (workload “Game development with C++”) ou Rider
+- Git + **Git LFS** (`git lfs install` antes do primeiro clone de assets)
+- Conta nas plataformas-alvo apenas nas fases de publicação
+
+Clone:
+
+```bash
+git clone https://github.com/clodoaldosilva608/Estacao9.git
+cd Estacao9
+git lfs pull
+```
+
+Quando o `.uproject` existir: abrir pela engine, gerar arquivos de projeto da IDE, compilar em `Development Editor` e rodar os testes de `Tests/`.
+
+## 13. Roadmap
+
+Roadmap de referência das iterações de design: **~24 meses** até uma versão completa, em fases. A ordem abaixo é o esqueleto a detalhar em `Documentation/Roadmap/ROADMAP.md`:
+
+| Fase | Entrega |
+|---|---|
+| **0. Fundação** | Este repositório, documentação mestre, projeto UE5, módulo `Core`, decisão de câmera |
+| **1. Protótipo jogável** | Personagem, câmera isométrica, movimento, uma região pequena, loot básico |
+| **2. Sobrevivência** | Fome/sede/saúde/contaminação, inventário, crafting básico |
+| **3. Combate e IA** | Armas, corpo a corpo, criaturas/infectados, furtividade |
+| **4. Base e mundo** | Base building, agricultura, veículos, clima/dia-noite, regiões |
+| **5. Facções e economia** | Acampamentos, reputação, missões, traders |
+| **6. Multiplayer/extraction** | Servidor dedicado, PvE/PvP, zonas de extração |
+| **7. Conteúdo e polimento** | Regiões completas, chefes, temporadas, balanceamento, performance |
+| **8. Lançamento** | PC/Steam/Epic primeiro; consoles (PS5/Xbox) conforme certificação |
+
+Estimativas de equipe/orçamento das conversas de design devem ser consolidadas no documento de roadmap antes de qualquer compromisso público de prazo.
+
+## 14. Monetização
+
+Diretrizes definidas no projeto:
+
+- **Sem pay-to-win**: nada que venda vantagem de gameplay.
+- Temporadas/battle pass e cosméticos são o caminho considerado.
+- Preço, modelo (premium/free-to-play) e lojas: decisão futura, registrada em `Documentation/GameDesign/ECONOMY.md` antes de qualquer anúncio.
+
+## 15. Estado atual e decisões
+
+**Verificado (26/12/2026):**
+
+- Projeto de design “GAME: ESTAÇÃO 9” existe com duas conversas de desenvolvimento; nome oficial do repositório definido nas especificações: **`Estacao9`**.
+- Decisão de engine vigente: **Unreal Engine 5 + C++/Blueprints** (Unity/C# obsoleto).
+- Referência visual/de gameplay vigente: **HumanitZ** (câmera isométrica, base estratégica, veículos/telhados, acampamentos) — vídeos guardados pelo dono do projeto.
+- Este repositório foi criado **privado**, com estrutura e documentação inicial; visibilidade e licença **não estavam especificadas** no material de design — privado é o padrão seguro até decisão do dono.
+
+**Pendente de decisão/consolidação:**
+
+- [ ] Câmera final (isométrica fixa × rotacionável × híbrida) — registrar ADR.
+- [ ] Importar/consolidar o starter kit e os documentos das conversas de design (`ARCHITECTURE` v2.0, GDD, roadmap mestre) atualizando-os para Unreal + referência HumanitZ.
+- [ ] `Assets/` × `Content/` do Unreal (seção 8).
+- [ ] Visibilidade do repositório (manter privado × abrir) e licença (seção 16).
+- [ ] Criar o projeto UE5 (`.uproject`) e o módulo `Core` — primeiro incremento de código.
+- [ ] Consolidar regiões, facções, arsenal, chefes e temporadas nos documentos de design.
+
+## 16. Licença e propriedade
+
+© 2026 Clodoaldo Silva. **Todos os direitos reservados.**
+
+Nenhuma licença de uso, cópia, modificação ou distribuição é concedida por este repositório. O material de referência citado (ex.: HumanitZ e demais jogos mencionados) pertence aos seus respectivos donos e é citado apenas como referência de design; nenhum asset de terceiros faz parte deste projeto.
+
+---
+
+*ESTAÇÃO 9 — documentação primeiro, um sistema por vez, sair vivo com o loot.*
