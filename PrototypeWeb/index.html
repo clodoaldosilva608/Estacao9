@@ -3099,10 +3099,10 @@ function applyPBR(mat,name,rx=1,ry=1,normalScale=.8){
   color.addEventListener('update',check); normal.addEventListener('update',check);
   rough.addEventListener('update',check);
 }
-applyPBR(M.ground,'grass',300,300,.55);
-applyPBR(M.asphalt,'asphalt',1,1,.7);
-applyPBR(M.sidewalk,'concrete',1,1,.6); M.sidewalk.color.set(0xb8b4a8);
-applyPBR(M.concrete,'concrete',6,6,.6);
+applyPBR(M.ground,'grass',300,300,.55); M.ground.color.setRGB(1.25,1.3,1.15);
+applyPBR(M.asphalt,'asphalt',1,1,.7); M.asphalt.color.setRGB(1.35,1.35,1.35);
+applyPBR(M.sidewalk,'concrete',1,1,.6); M.sidewalk.color.setRGB(1.5,1.48,1.4);
+applyPBR(M.concrete,'concrete',6,6,.6); M.concrete.color.setRGB(1.55,1.52,1.45);
 applyPBR(M.roof,'roof',1,1,.9); M.roof.color.setRGB(1.9,1.9,1.9);
 applyPBR(M.roofPlain,'roof',7,4,.9);
 applyPBR(M.wood,'planks',1,1,.7);
