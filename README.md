@@ -298,8 +298,9 @@ Licença **source-available** ([`LICENSE.md`](LICENSE.md)): uso pessoal, estudo 
 
 ## Apoie o projeto
 
-O **ESTAÇÃO 9** é desenvolvido de forma independente. Se você quer ajudar a
-manter o desenvolvimento contínuo deste jogo, pode contribuir com qualquer valor via Pix:
+O **ESTAÇÃO 9** é desenvolvido de forma independente. Quem apoia agora ajuda a
+manter o desenvolvimento contínuo deste jogo — e entra para a história do projeto, com crédito público dedicado
+por tipo de contribuição e vantagens reais para quem acreditou desde o começo.
 
 | | |
 |---|---|
@@ -307,16 +308,69 @@ manter o desenvolvimento contínuo deste jogo, pode contribuir com qualquer valo
 | **Nome** | Clodoaldo Conceição Silva |
 
 Confira o nome **Clodoaldo Conceição Silva** antes de confirmar o pagamento.
-A contribuição é voluntária, de qualquer valor, e **não compra licença
-comercial**: revenda, uso comercial, sublicenciamento ou produto derivado
-comercial continuam exigindo licença comercial escrita e pagamento ao
-criador, conforme a licença deste repositório.
+A contribuição é voluntária, de qualquer valor, sem promessa de data de
+lançamento, e **não compra licença comercial**: revenda, uso comercial,
+sublicenciamento ou produto derivado comercial continuam exigindo licença
+comercial escrita e pagamento ao criador, conforme a licença deste repositório.
 
-Outras formas de apoiar, igualmente bem-vindas:
+### 🏆 Contribuidores Fundadores
 
-- **Código:** abra um Pull Request seguindo o fluxo de contribuição do projeto.
-- **Ideias e defeitos:** abra uma Issue ou participe das
-  [Discussions](https://github.com/clodoaldosilva608/Estacao9/discussions).
-- **Teste:** jogue, teste no seu aparelho e reporte o que encontrar.
+Quem apoiar financeiramente **durante o desenvolvimento, antes do lançamento
+oficial**, é reconhecido como **Contribuidor Fundador** e recebe:
 
-Obrigado por apoiar o projeto.
+- **Créditos para sempre** na área dedicada aos Fundadores, neste README e nos
+  créditos do projeto;
+- **Selo de Fundador** junto ao nome nos créditos;
+- **Acesso antecipado** a prévias e versões de teste, quando houver;
+- **Acesso gratuito ao projeto quando ele estiver pronto e for lançado**, na
+  versão base, para uso pessoal.
+
+O acesso gratuito do Fundador é pessoal e não inclui licença comercial,
+revenda ou uso comercial do projeto.
+
+### Categorias de contribuição e créditos
+
+Cada forma de ajudar tem sua própria área de créditos — porque dinheiro, código,
+conteúdo e teste são contribuições diferentes, e todas merecem reconhecimento:
+
+| Categoria | Como contribuir | Reconhecimento |
+|---|---|---|
+| 🏆 **Contribuidores Fundadores** | Apoio financeiro durante o desenvolvimento, antes do lançamento | Créditos permanentes com selo de Fundador, acesso antecipado a prévias quando houver e acesso gratuito à versão base de uso pessoal no lançamento |
+| 💚 **Apoio de Custo** | Pix de qualquer valor para ajudar nos custos do projeto | Nome na área de créditos de Apoio de Custo |
+| 🛠️ **Desenvolvimento** | Código, correção ou melhoria com Pull Request mergeado | Nome na área de créditos de Desenvolvimento |
+| 📸 **Conteúdo e Referência** | Fotos livres, dados ou material de referência com autorização de uso | Nome na área de créditos de Conteúdo e Referência |
+| 🧪 **Testes e Comunidade** | Testar no aparelho, reportar defeitos, revisar, divulgar e ajudar outros usuários | Nome na área de créditos de Testes e Comunidade |
+
+### Como entrar nos créditos
+
+1. Contribua da forma que preferir — Pix, Pull Request, conteúdo autorizado ou
+   testes e comunidade.
+2. Comente na [discussion de apoio](https://github.com/clodoaldosilva608/Estacao9/discussions/3) dizendo que quer entrar nos
+   créditos e em qual categoria. **Não poste comprovante, documento nem dado
+   bancário publicamente.**
+3. Seu nome só é publicado **com a sua autorização**, do jeito que você indicar
+   (nome, apelido ou usuário do GitHub).
+
+### Créditos de quem apoia
+
+#### 🏆 Contribuidores Fundadores
+
+_Seja o primeiro a apoiar e inaugure esta área._
+
+#### 💚 Apoio de Custo
+
+_Seja o primeiro a apoiar e inaugure esta área._
+
+#### 🛠️ Desenvolvimento
+
+_Seja o primeiro a contribuir e inaugure esta área._
+
+#### 📸 Conteúdo e Referência
+
+_Seja o primeiro a contribuir e inaugure esta área._
+
+#### 🧪 Testes e Comunidade
+
+_Seja o primeiro a contribuir e inaugure esta área._
+
+Obrigado por acreditar no **ESTAÇÃO 9** desde o começo.
