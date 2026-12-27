@@ -288,7 +288,7 @@ Diretrizes definidas no projeto:
 
 © 2026 Clodoaldo Silva. **Todos os direitos reservados.**
 
-Nenhuma licença de uso, cópia, modificação ou distribuição é concedida por este repositório. Jogos citados como influência pertencem aos seus respectivos donos; nenhum asset de terceiros faz parte deste projeto.
+Licença **source-available** ([`LICENSE.md`](LICENSE.md)): uso pessoal, estudo e contribuição são permitidos. **Quem quiser revender o projeto — no todo ou em parte, original ou modificado — deve pagar ao criador**, com licença comercial escrita prévia e pagamento (valor e/ou royalties) combinado por escrito antes da revenda. O mesmo vale para qualquer uso comercial, sublicenciamento, hospedagem paga ou produto derivado comercial. Jogos citados como influência pertencem aos seus respectivos donos; nenhum asset de terceiros faz parte deste projeto.
 
 ---
 
