@@ -205,10 +205,15 @@
   });
 </script>
 <script type="importmap">
-{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
 </script>
 <script type="module">
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 /* ============================== util / cena ============================== */
 const $ = id => document.getElementById(id);
@@ -626,8 +631,9 @@ function makeCar(){
   g.traverse(o=>{ if(o.isMesh) o.receiveShadow=true; });
   return g;
 }
+const streetCars=[];
 function placeCar(x,z,rot,parent=scene){
-  const car=makeCar(); car.position.set(x,0,z); car.rotation.y=rot; parent.add(car);
+  const car=makeCar(); streetCars.push(car); car.position.set(x,0,z); car.rotation.y=rot; parent.add(car);
   addCollider(x,z,.95,2.25,1.58,rot);
   addPlatform(x,z,.85,2.05,1.58,'o carro destruído',rot);
   return car;
@@ -2274,6 +2280,7 @@ function animate(){
   if(chunkT<=0){ chunkT=.5; updateChunks(focus.x,focus.z); }
   hudT-=dt; if(hudT<=0){ hudT=.16; updateHud(); }
   mapT-=dt; if(mapT<=0){ mapT=.14; if(started) drawMinimap(); }
+  if(window.__E9ASSETS) updateAssets(dt);
   renderer.render(scene,camera);
 }
 function animatePlayer(dt,moving,speedNorm=0){
@@ -3062,6 +3069,243 @@ window.__E9V5={get companion(){return companion;},get compMode(){return compMode
   exitInterior,interiorDoors,rooms,get insideRoom(){return insideRoom;},
   setDayT:v=>{dayT=v;},get dayT(){return dayT;},useQuick,showTalk,closeTalk,
   get talkNpc(){return talkNpc;}};
+
+
+/* ============================== v7: assets 3D reais (CC0) ============================== */
+/* Modelos/texturas livres com créditos em ASSETS-CREDITOS.md. Se um asset
+   falhar, o visual procedural anterior continua no lugar (fallback). */
+const assetState={loaded:0,failed:0,names:[],mixers:[]};
+window.__E9ASSETS=assetState;
+const gltfLoader=new GLTFLoader();
+const texLoader=new THREE.TextureLoader();
+function pbrTex(name,rx=1,ry=1,srgb=true){
+  const t=texLoader.load('assets/textures/'+name+'.jpg',
+    ()=>{assetState.loaded++;},undefined,()=>{assetState.failed++;});
+  t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rx,ry);
+  t.anisotropy=maxAniso; if(srgb) t.colorSpace=THREE.SRGBColorSpace;
+  return t;
+}
+function applyPBR(mat,name,rx=1,ry=1,normalScale=.8){
+  /* só troca o material quando a textura fotográfica carrega de verdade;
+     se falhar, o procedural anterior continua (fallback honesto) */
+  const color=pbrTex(name+'-color',rx,ry);
+  const normal=pbrTex(name+'-normal',rx,ry,false);
+  const rough=pbrTex(name+'-rough',rx,ry,false);
+  const orig={map:mat.map,bumpMap:mat.bumpMap,roughness:mat.roughness};
+  const check=()=>{ if(color.image&&normal.image&&rough.image){
+    mat.map=color; mat.normalMap=normal;
+    mat.normalScale=new THREE.Vector2(normalScale,normalScale);
+    mat.roughnessMap=rough; mat.bumpMap=null; mat.roughness=1; mat.needsUpdate=true; } };
+  color.addEventListener('update',check); normal.addEventListener('update',check);
+  rough.addEventListener('update',check);
+}
+applyPBR(M.ground,'grass',300,300,.55);
+applyPBR(M.asphalt,'asphalt',1,1,.7);
+applyPBR(M.sidewalk,'concrete',1,1,.6); M.sidewalk.color.set(0xb8b4a8);
+applyPBR(M.concrete,'concrete',6,6,.6);
+applyPBR(M.roof,'roof',1,1,.9); M.roof.color.setRGB(1.9,1.9,1.9);
+applyPBR(M.roofPlain,'roof',7,4,.9);
+applyPBR(M.wood,'planks',1,1,.7);
+applyPBR(M.rust,'metal',1,1,.8);
+applyPBR(M.rollup,'metal',3,2,.5);
+
+function prepModel(obj,tint=null){
+  obj.traverse(m=>{
+    if(m.isMesh){ m.castShadow=true; m.receiveShadow=true; m.frustumCulled=false;
+      if(tint&&m.material){ m.material=m.material.clone();
+        if(m.material.color) m.material.color.multiply(new THREE.Color(tint)); } }
+  });
+  return obj;
+}
+function hideProcedural(group,keep=[]){
+  for(const child of [...group.children]) if(!keep.includes(child)) child.visible=false;
+}
+function makeAnim(obj,clips){
+  const mixer=new THREE.AnimationMixer(obj);
+  const actions={};
+  for(const clip of clips){
+    const key=/idle/i.test(clip.name)?'idle':/run/i.test(clip.name)?'run':
+      /walk/i.test(clip.name)?'walk':/bite|punch/i.test(clip.name)?'attack':null;
+    if(key&&!actions[key]){ const a=mixer.clipAction(clip); a.enabled=true; actions[key]=a; }
+  }
+  const entry={mixer,actions,current:null,
+    play(name,ts=1){
+      const next=actions[name]||actions.idle; if(!next) return;
+      next.timeScale=ts;
+      if(entry.current===next) return;
+      next.reset().fadeIn(.18).play();
+      if(entry.current) entry.current.fadeOut(.18);
+      entry.current=next;
+    }};
+  entry.play('idle');
+  assetState.mixers.push(entry);
+  return entry;
+}
+async function loadGLB(path){
+  const g=await gltfLoader.loadAsync(path);
+  assetState.loaded++; assetState.names.push(path);
+  return g;
+}
+/* personagem principal: modelo animado + mochila/rifle procedurais acoplados */
+async function assetPlayer(){
+  const g=await loadGLB('assets/models/player.glb');
+  const model=prepModel(g.scene);
+  model.scale.setScalar(2.16/481);
+  const holder=new THREE.Group(); holder.add(model);
+  holder.rotation.y=Math.PI;            // modelo encara -Z; jogo encara +Z
+  P.group.add(holder);
+  hideProcedural(P.group,[holder,P.pack,P.rifle,P.machete]);
+  P.pack.position.set(0,1.55,-.52); P.pack.scale.setScalar(1.05);
+  P.rifle.position.set(.22,1.62,.5);
+  P.assetAnim=makeAnim(model,g.animations);
+  P.assetHolder=holder;
+}
+async function assetZombies(){
+  const g=await loadGLB('assets/models/zombie.glb');
+  zombies.forEach((z,i)=>{
+    const model=prepModel(SkeletonUtils.clone(g.scene),[0x9db08a,0x8a9a7a,0xa8b498,0x93a184][i%4]);
+    model.scale.setScalar(2.05/704);
+    const holder=new THREE.Group(); holder.rotation.y=Math.PI; holder.add(model);
+    z.group.add(holder); hideProcedural(z.group,[holder]);
+    z.assetAnim=makeAnim(model,g.animations);
+  });
+}
+async function assetNpcs(){
+  const files={Marta:'female_casual','Seu Jorge':'male_casual',Lia:'female_alt',Rafa:'male_shirt'};
+  const heights={female_casual:464,female_alt:464,male_casual:481,male_shirt:481};
+  for(const n of npcs){
+    const file=files[n.name]||'male_casual';
+    const g=await loadGLB('assets/models/'+file+'.glb');
+    const model=prepModel(g.scene);
+    model.scale.setScalar(1.95/(heights[file]||481));
+    const holder=new THREE.Group(); holder.rotation.y=Math.PI; holder.add(model);
+    n.group.add(holder); hideProcedural(n.group,[holder]);
+    n.assetAnim=makeAnim(model,g.animations);
+  }
+}
+async function assetHorse(){
+  const g=await loadGLB('assets/models/horse.glb');
+  const model=prepModel(g.scene);
+  model.scale.setScalar(2.05/691);
+  const holder=new THREE.Group(); holder.rotation.y=Math.PI; holder.add(model);
+  horse.group.add(holder); hideProcedural(horse.group,[holder]);
+  horse.assetAnim=makeAnim(model,g.animations);
+  /* sela/manta sobre o modelo */
+  const saddle=box(.68,.16,.8,std({color:0x7a3b26,roughness:.85}),0,1.72,-.05,horse.group);
+  box(.76,.34,.95,std({color:0x8a3324,roughness:.95}),0,1.55,-.05,horse.group);
+  box(.5,.36,.26,M.camo,0,1.5,-.85,horse.group);
+}
+const CAR_MODELS=['car1','car2','taxi','covered_car'];
+async function assetCars(){
+  const loaded={};
+  for(const name of CAR_MODELS){
+    loaded[name]=name==='covered_car'
+      ? await loadGLB('assets/models/covered_car/covered_car_1k.gltf')
+      : await loadGLB('assets/models/'+name+'.glb');
+  }
+  streetCars.forEach((car,i)=>{
+    const name=CAR_MODELS[i%CAR_MODELS.length];
+    const model=prepModel(SkeletonUtils.clone(loaded[name].scene),
+      name==='covered_car'?null:[0xb8b0a4,0x9aa4ae,0xc4b49a,0xa8b09a][i%4]);
+    if(name!=='covered_car'){ model.rotation.x=-Math.PI/2; model.scale.setScalar(4.35/422); }
+    const holder=new THREE.Group(); holder.add(model);
+    if(name!=='covered_car') holder.rotation.y=Math.PI;
+    car.add(holder); hideProcedural(car,[holder]);
+  });
+  /* veículo dirigível: SUV real no lugar da picape procedural */
+  const suv=await loadGLB('assets/models/suv.glb');
+  const model=prepModel(suv.scene,0x8a9a7c);
+  model.rotation.x=-Math.PI/2; model.scale.setScalar(5.0/421);
+  const holder=new THREE.Group(); holder.rotation.y=Math.PI; holder.add(model);
+  vehicle.group.add(holder);
+  hideProcedural(vehicle.group,[holder,...vehicle.wheels]);
+  vehicle.wheels.forEach(w=>w.visible=false);
+}
+const PROP_DEFS={
+  barrel:'barrel_03/barrel_03_1k.gltf', crate:'wooden_crate_01/wooden_crate_01_1k.gltf',
+  tyre:'old_tyre/old_tyre_1k.gltf', barrier:'concrete_road_barrier/concrete_road_barrier_1k.gltf',
+  lamp:'street_lamp_01/street_lamp_01_1k.gltf', trashbag:'trashbag/trashbag_1k.gltf',
+  cardboard:'cardboard_box_01/cardboard_box_01_1k.gltf', ammo:'ammo_box/ammo_box_1k.gltf',
+  medical:'medical_box/medical_box_1k.gltf', lantern:'Lantern_01/Lantern_01_1k.gltf',
+  fern:'fern_02/fern_02_1k.gltf', weed:'weed_plant_02/weed_plant_02_1k.gltf',
+  grass:'grass_medium_01/grass_medium_01_1k.gltf',
+};
+const propCache={};
+async function loadProp(key){
+  if(!propCache[key]) propCache[key]=await loadGLB('assets/models/'+PROP_DEFS[key]);
+  return propCache[key];
+}
+function placeProp(g,x,z,rot=0,scale=1,parent=scene,y=0){
+  const model=prepModel(SkeletonUtils.clone(g.scene));
+  model.scale.setScalar(scale);
+  const holder=new THREE.Group(); holder.position.set(x,y,z); holder.rotation.y=rot;
+  holder.add(model); parent.add(holder);
+  return holder;
+}
+async function assetProps(){
+  const [barrel,crate,tyre,barrier,lamp,trashbag,cardboard,ammo,medical,lantern,fern,weed,grass]=
+    await Promise.all(Object.keys(PROP_DEFS).map(loadProp));
+  /* base: barris, caixas, pneus, lanterna, munição/remédio reais */
+  for(const [x,z] of [[-14,6],[-13.2,6.8],[13.5,7],[12.6,7.6],[-15,-2],[15.5,-3]])
+    placeProp(barrel,x,z,rr(0,6));
+  for(const [x,z,r] of [[11,10,.4],[12.1,10.2,-.2],[11.5,9.1,.9],[-11,11,.2],[-12,10.4,-.5]])
+    placeProp(crate,x,z,r);
+  for(const [x,z] of [[8,12.5],[8.8,12.2],[-8,12.6]]) placeProp(tyre,x,z,rr(0,6));
+  placeProp(lantern,3.2,12.8,0,1); placeProp(ammo,-3.4,12.6,.5); placeProp(medical,-2.5,12.7,-.3);
+  placeProp(cardboard,6.5,-.5,.7); placeProp(cardboard,-6.8,.5,-.4);
+  for(const [x,z] of [[-17,13],[17,13],[-17,-13],[17,-13]]) placeProp(lamp,x,z,Math.atan2(-x,-z));
+  /* acampamento (local) */
+  for(const [x,z] of [[4.6,5.6],[-5.4,5.8],[6,-3.5]]) placeProp(barrel,x,z,rr(0,6),1,campGroup);
+  for(const [x,z,r] of [[-4.2,3.4,.3],[3.6,6.4,-.4]]) placeProp(crate,x,z,r,1,campGroup);
+  placeProp(lantern,1.3,1.8,0,1,campGroup); placeProp(cardboard,-3.8,-3.6,.6,1,campGroup);
+  placeProp(ammo,2.2,-3.8,.2,1,campGroup); placeProp(medical,-2.2,4.4,-.5,1,campGroup);
+  /* ruas perto da base/acampamento: barreiras, pneus, sacos, postes, vegetação */
+  const near=roadSegs.filter(s=>Math.hypot((s.x1+s.x2)/2,(s.z1+s.z2)/2)<260);
+  let placed=0;
+  for(let i=0;i<near.length&&placed<130;i+=2){
+    const s=near[i], t=rr(.15,.85);
+    const x=lerp(s.x1,s.x2,t), z=lerp(s.z1,s.z2,t);
+    const side=rnd()<.5?-1:1, nx=Math.cos(s.ang)*side, nz=-Math.sin(s.ang)*side;
+    const ex=x+nx*(s.w/2+1.1), ez=z+nz*(s.w/2+1.1);
+    if(Math.abs(ex)<24&&Math.abs(ez)<20) continue;
+    if(insideBuilding(ex,ez,1)) continue;
+    const roll=rnd();
+    if(roll<.16) placeProp(barrier,ex,ez,s.ang+rr(-.2,.2));
+    else if(roll<.3) placeProp(tyre,ex,ez,rr(0,6));
+    else if(roll<.44) placeProp(trashbag,ex,ez,rr(0,6),rr(.9,1.3));
+    else if(roll<.56) placeProp(lamp,ex,ez,s.ang+Math.PI/2);
+    else if(roll<.72) placeProp(fern,ex,ez,rr(0,6),rr(1,1.8));
+    else if(roll<.88) placeProp(weed,ex,ez,rr(0,6),rr(1,1.6));
+    else placeProp(grass,ex,ez,rr(0,6),rr(.7,1.1));
+    placed++;
+  }
+  assetState.propsPlaced=placed;
+}
+function updateAssets(dt){
+  for(const e of assetState.mixers) e.mixer.update(dt);
+  if(P.assetAnim){
+    if(player.mode==='vehicle'||player.mode==='horse') P.assetAnim.play('idle');
+    else if(player.moving) P.assetAnim.play(keys.has('shift')?'run':'walk');
+    else P.assetAnim.play('idle');
+  }
+  for(const z of zombies) if(z.assetAnim&&z.group.visible)
+    z.assetAnim.play(z.alive?(z.attackCd>0.9?'attack':'walk'):'idle',1.15);
+  for(const n of npcs) if(n.assetAnim)
+    n.assetAnim.play(companion===n&&n.group.position.y>.01?'walk':'idle');
+  if(horse.assetAnim)
+    horse.assetAnim.play(horse.speed>8?'run':horse.speed>.6?'walk':'idle',
+      horse.speed>.6?clamp(horse.speed/7,.7,1.8):1);
+}
+async function initAssets(){
+  const jobs=[['player',assetPlayer],['zombies',assetZombies],['npcs',assetNpcs],
+    ['horse',assetHorse],['cars',assetCars],['props',assetProps]];
+  await Promise.all(jobs.map(async ([name,fn])=>{
+    try{ await fn(); }
+    catch(err){ assetState.failed++; console.warn('[ESTAÇÃO 9] asset falhou:',name,err); }
+  }));
+  console.log('[ESTAÇÃO 9] assets reais:',assetState.loaded,'ok,',assetState.failed,'falhas');
+}
+initAssets();
 
 /* ============================== início ============================== */
 for(const z of zombies){ z.group.visible=false; z.pos.set(0,-60,60); }
