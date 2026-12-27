@@ -51,3 +51,10 @@ apenas os clips de animação usados).
   ODbL 1.0 — https://www.openstreetmap.org/copyright) e alturas PE3D —
   Pernambuco Tridimensional (Governo de Pernambuco / Secretaria de
   Desenvolvimento Econômico), com atribuição na tela inicial do jogo.
+
+## Bibliotecas (v8)
+
+- Three.js — MIT (https://threejs.org) — motor 3D, via CDN.
+- cannon-es 0.20.0 — MIT (https://github.com/pmndrs/cannon-es) — física de
+  corpos rígidos para props empurráveis/derrubáveis, via CDN com fallback:
+  se a biblioteca não carregar, o jogo segue sem a física dos props.
