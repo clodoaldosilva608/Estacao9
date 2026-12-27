@@ -5,7 +5,7 @@ Referência das iterações de design: ~24 meses até a versão completa. Fases 
 | Fase | Entrega | Estado |
 |---|---|---|
 | 0. Fundação | Repositório, documentação mestre, projeto UE5, módulo Core, ADR de câmera | Repositório e documentação inicial criados em 26/12/2026 |
-| 1. Protótipo jogável | Protótipo web 3D em PrototypeWeb/ sobre base de mapa real (eixo completo: 10.313 prédios, 3.045 vias, 524 POIs, streaming por chunks); evolução: tiles do mapa imenso inteiro no mesmo formato | Em andamento — v3 publicada (picape dirigível, cavalo, acampamento com missão/reputação); v5 em pull request aguardando revisão (eixo completo, conversa com opções, companheiro recrutável, mochila/comunidade, interiores com lanterna, dia/noite) |
+| 1. Protótipo jogável | Protótipo web 3D em PrototypeWeb/ sobre base de mapa real (eixo completo: 10.313 prédios, 3.045 vias, 524 POIs, streaming por chunks); evolução: tiles do mapa imenso inteiro no mesmo formato | Em andamento — v3 publicada (picape dirigível, cavalo, acampamento com missão/reputação); v6 em pull request aguardando revisão (câmera em perspectiva, materiais fotográficos procedurais, vegetação densa, eixo completo, conversa com opções, companheiro recrutável, mochila/comunidade, interiores com lanterna, dia/noite) |
 | 2. Sobrevivência | Fome/sede/saúde/contaminação, inventário, crafting básico | Não iniciado |
 | 3. Combate e IA | Armas, corpo a corpo, criaturas/infectados, furtividade | Não iniciado |
 | 4. Base e mundo | Base building, agricultura, veículos, clima/dia-noite, regiões | Não iniciado |
