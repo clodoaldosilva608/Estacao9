@@ -40,7 +40,7 @@ Controles: WASD/setas mover · mouse mirar · clique atirar · F facão · E sub
 
 ## Direitos sobre as contribuições
 
-O ESTAÇÃO 9 é um projeto do mantenedor (Clodoaldo Silva), com todos os direitos reservados sobre o jogo, nome, mundo e assets originais. Ao contribuir, você concorda que sua contribuição passa a fazer parte do projeto e pode ser usada, modificada e distribuída como parte dele, mantido o crédito de autoria no histórico do Git. Se não concordar, não envie a contribuição.
+O ESTAÇÃO 9 é um projeto do mantenedor (Clodoaldo Silva), com todos os direitos reservados sobre o jogo, nome, mundo e assets originais. Ao contribuir, você concorda que sua contribuição passa a fazer parte do projeto e pode ser usada, modificada e distribuída pelo criador como parte dele, mantido o crédito de autoria no histórico do Git. Contribuir não transfere direitos comerciais: revenda e uso comercial do projeto só com licença comercial escrita prévia e pagamento ao criador, nos termos de [`LICENSE.md`](LICENSE.md). Se não concordar, não envie a contribuição.
 
 ## Código de conduta
 
