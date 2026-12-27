@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <!--
-  ESTAÇÃO 9 — protótipo 3D jogável (Three.js, arquivo único + map-data-1..4.json)
+  ESTAÇÃO 9 — protótipo 3D jogável (Three.js, arquivo único + map-data-1..8.json)
 
   Mapa: recorte real do eixo Encruzilhada / Campo Grande / Arruda / Aflitos
-  (Recife), raio 1.100 m (2,2 km de diâmetro), 5.253 prédios reais (plantas
-  + alturas), 709 vias reais e 119 POIs. Fontes/atribuição: © OpenStreetMap
+  (Recife), eixo completo, 10.313 prédios reais (plantas + alturas),
+  3.045 vias reais e 524 POIs. Fontes/atribuição: © OpenStreetMap
   contributors (ODbL 1.0) e PE3D — Pernambuco Tridimensional (Governo de
   Pernambuco / Secretaria de Desenvolvimento Econômico; MDT e MDE LiDAR).
 
@@ -41,11 +41,11 @@
   #toast{position:absolute;top:16px;left:50%;transform:translateX(-50%);padding:9px 18px;border-radius:14px;font-size:13.5px;line-height:1.45;z-index:12;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:min(560px,92vw);text-align:center}
   #prompt{position:absolute;bottom:118px;left:50%;transform:translateX(-50%);padding:7px 16px;border-radius:18px;font-size:13px;font-weight:700;z-index:12;display:none;pointer-events:none;white-space:nowrap}
   #prompt b{color:#ffd34d}
-  #cross{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;z-index:9;display:none}
+  #cross{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;opacity:.85;pointer-events:none;z-index:9;display:none}
   #cross:before,#cross:after{content:"";position:absolute;background:#ff2b24;box-shadow:0 0 4px rgba(255,0,0,.9)}
-  #cross:before{left:12px;top:0;width:2px;height:26px}
-  #cross:after{top:12px;left:0;height:2px;width:26px}
-  #cross i{position:absolute;left:9px;top:9px;width:8px;height:8px;border:2px solid #ff2b24;border-radius:50%}
+  #cross:before{left:8px;top:0;width:1.6px;height:18px}
+  #cross:after{top:8px;left:0;height:1.6px;width:18px}
+  #cross i{position:absolute;left:5px;top:5px;width:6px;height:6px;border:2px solid #ff2b24;border-radius:50%}
   .zbtn{position:absolute;right:16px;width:42px;height:42px;border-radius:50%;font-size:22px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;z-index:11;cursor:pointer}
   #zoomIn{top:172px}#zoomOut{top:222px}
   .btn{position:absolute;border-radius:50%;background:rgba(18,24,17,.62);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:11px;font-weight:800;letter-spacing:.5px;display:none;align-items:center;justify-content:center;text-align:center;z-index:11;cursor:pointer}
@@ -73,6 +73,30 @@
   #dialogName{font-size:12px;font-weight:800;letter-spacing:1.6px;color:#ffd34d;text-transform:uppercase;margin-bottom:5px}
   #dialogText{font-size:15px;line-height:1.5}
   #dialogHint{font-size:11px;color:#b9b3a2;margin-top:8px;text-align:right}
+  #talkPanel{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:min(320px,86vw);padding:16px;z-index:16;display:none;background:rgba(8,10,8,.88)}
+  #talkName{font-size:17px;font-weight:800;letter-spacing:.5px}
+  #talkRole{font-size:11px;color:#ffd34d;text-transform:uppercase;letter-spacing:1.4px;margin:2px 0 9px}
+  #talkText{font-size:14.5px;line-height:1.55;color:#e8e2cf;min-height:66px}
+  .optBtn{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#f2ecd9;font-size:14px;font-weight:700;cursor:pointer}
+  .optBtn:active,.optBtn:hover{background:rgba(255,211,77,.22)}
+  #invPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92vw);max-height:88vh;overflow-y:auto;padding:18px;z-index:17;display:none;background:rgba(8,10,8,.92)}
+  #invPanel h2{font-size:17px;letter-spacing:2px;margin-bottom:4px}
+  #invPanel .row{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}
+  #invPanel input{width:100%;padding:9px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:14px;margin:8px 0}
+  #wheel{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);z-index:16;display:none;gap:8px;flex-wrap:wrap;justify-content:center;width:min(520px,94vw)}
+  #wheel button{padding:11px 15px;border-radius:999px;border:2px solid rgba(255,211,77,.7);background:rgba(10,12,9,.88);color:#fff;font-weight:800;font-size:13px;cursor:pointer}
+  #quick{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:7px;z-index:11}
+  .qslot{width:52px;height:52px;border-radius:10px;background:rgba(10,13,9,.72);border:1.5px solid rgba(255,255,255,.35);color:#fff;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+  .qslot small{font-size:10px;font-weight:800}
+  .qslot b{position:absolute}
+  #bInv{right:16px;bottom:286px;width:56px;height:56px}
+  #bCmd{left:18px;bottom:162px;width:56px;height:56px}
+  #bLamp{right:104px;bottom:286px;width:56px;height:56px}
+  #clock{position:absolute;top:10px;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:800;z-index:10}
+  @media (max-width:640px){ #talkPanel{right:8px;top:auto;bottom:196px;transform:none;width:min(300px,88vw)}
+    #quick{bottom:8px}.qslot{width:44px;height:44px;font-size:16px}
+    #bInv{bottom:258px}#bLamp{bottom:258px;right:82px}#bCmd{bottom:154px;left:14px}
+    #clock{top:auto;bottom:196px;left:10px;transform:none} }
   #death{display:none}
   #death h1{color:#e5322d}
   #errOverlay{display:none;z-index:40}
@@ -121,18 +145,27 @@
 <div id="bShoot" class="btn">ATIRAR</div>
 <div id="bMelee" class="btn">FACÃO</div>
 <div id="bAct" class="btn">SUBIR</div>
+<div id="bInv" class="btn">🎒</div>
+<div id="bCmd" class="btn">📣</div>
+<div id="bLamp" class="btn">🔦</div>
+<div id="clock" class="panel">☀ 10:00</div>
+<div id="quick"></div>
+<div id="talkPanel" class="panel"><div id="talkName"></div><div id="talkRole"></div><div id="talkText"></div><div id="talkOpts"></div></div>
+<div id="invPanel" class="panel"></div>
+<div id="wheel"></div>
 
 <div id="start" class="overlay">
   <div class="card panel">
     <h1>ESTAÇÃO <span>9</span></h1>
     <p class="sub">Recife, eixo <b>Encruzilhada · Campo Grande · Arruda · Aflitos</b> — 2,2 km de cidade real, rua por rua, prédio por prédio.<br>
-    Sua base é o quartel do Corpo de Bombeiros. Saia pelo portão sul, saqueie as ruas, suba nos carros, caminhões e no telhado — dentro da cerca os infectados não entram. Dirija a picape da base, monte o cavalo no pátio e procure o acampamento de sobreviventes (marcador azul no minimapa): eles têm missões e reputação para você.</p>
+    Sua base é o quartel do Corpo de Bombeiros. Saia pelo portão sul, saqueie as ruas, suba nos carros, caminhões e no telhado — dentro da cerca os infectados não entram. Eixo completo da cidade real: 10.313 prédios e 3.045 vias. Dirija a picape, monte o cavalo, converse e recrute sobreviventes no acampamento (⌂ azul), entre em interiores escuros com a lanterna e aguente a noite.</p>
     <div class="keys">
       <div><b>W A S D</b> mover (Shift corre)</div>
       <div><b>Mouse</b> mirar · <b>clique</b> atirar</div>
       <div><b>F</b> facão · <b>R</b> recarregar</div>
       <div><b>E</b> interagir (dirigir, montar, conversar, subir)</div>
       <div><b>Roda</b> zoom</div>
+      <div><b>I</b> mochila/comunidade · <b>C</b> comandos · <b>L</b> lanterna · <b>1–4</b> itens</div>
       <div><b>Celular</b> joystick + arrastar p/ mirar</div>
     </div>
     <button id="startBtn" class="bigBtn" disabled>CARREGANDO A CIDADE…</button>
@@ -192,14 +225,14 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.3;
+renderer.toneMappingExposure = 1.14;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.domElement.id = 'game';
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xd8bd93);
-scene.fog = new THREE.Fog(0xdec39c, 110, 300);
+scene.background = new THREE.Color(0xc9c4b2);
+scene.fog = new THREE.Fog(0xcac2ab, 105, 295);
 
 const IS_TOUCH = matchMedia('(pointer:coarse)').matches || innerWidth<700;
 let viewSize = IS_TOUCH?25:32, viewTarget = viewSize;   // zoom 16..52, perto no celular
@@ -214,8 +247,8 @@ function frameCamera(){
 frameCamera();
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); frameCamera(); });
 
-scene.add(new THREE.HemisphereLight(0xffe8c4, 0x655e42, 1.02));
-const sun = new THREE.DirectionalLight(0xffbe74, 3.0);
+const hemi=new THREE.HemisphereLight(0xe8e2d2, 0x55583f, .92); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe3b8, 2.65);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048,2048);
 sun.shadow.camera.left=-58; sun.shadow.camera.right=58;
@@ -533,8 +566,12 @@ function makeCar(){
   }
   wheel(g,-.82,.34,1.42); wheel(g,.82,.34,1.42);
   wheel(g,-.82,.34,-1.42); wheel(g,.82,.34,-1.42);
-  if(rnd()<.35){ const door=box(.06,.78,1.05,mat,1.25,.78,.35,g); door.rotation.y=-.85; }  // porta aberta
-  if(rnd()<.3) box(1.5,.07,1.1,M.rust,0,1.0,1.55,g).rotation.x=-.5;                       // capô levantado
+  for(const sx of[-1,1]) if(rnd()<.5){ const door=box(.06,.82,1.05,mat,sx*1.28,.8,.3,g);
+    door.rotation.y=sx*rr(.6,1.15); }                                                     // portas abertas
+  if(rnd()<.45) box(1.5,.07,1.15,M.rust,0,1.05,1.6,g).rotation.x=-rr(.35,.75);            // capô levantado
+  if(rnd()<.35) box(1.55,.07,.95,mat,0,1.25,-2.05,g).rotation.x=rr(.5,.95);               // porta-malas aberto
+  if(rnd()<.3){ g.rotation.z=rr(-.045,.045); g.position.y=-.07; }                         // pneu murcho/faltando
+  box(1.2,.05,1.6,M.rust,0,1.58,-.12,g).castShadow=false;                                // teto enferrujado
   if(rnd()<.4) box(.9,.5,.7,M.wood,rr(-.3,.3),1.85,-.2,g);                                // carga no teto
   g.traverse(o=>{ if(o.isMesh) o.receiveShadow=true; });
   return g;
@@ -663,7 +700,7 @@ function buildBase(){
     box(3,.08,.08,M.steel,-sx*1.5,.18,0,leaf);
     cyl(.07,.07,2.6,M.darkMetal,0,1.3,0,leaf,8);
   }
-  const gateSign=box(7.5,1.0,.14,std({map:signTex('ESTAÇÃO 9','#232a20','#ffd34d',768,110,64),roughness:.85}),0,3.15,BASE.hd+.1,g);
+  const gateSign=window.__gateSign=box(7.5,1.0,.14,std({map:signTex('ESTAÇÃO 9','#232a20','#ffd34d',768,110,64),roughness:.85}),0,3.15,BASE.hd+.1,g);
   gateSign.castShadow=false;
   for(const sx of[-1,1]) cyl(.07,.07,3.6,M.steel,sx*3.4,1.8,BASE.hd,g,8);
 
@@ -824,7 +861,7 @@ const tmpColor=new THREE.Color();
 function buildCity(data){
   mapMeta=data.meta; pois=data.pois||[];
   /* chão */
-  const ground=plane(2900,2900,M.ground,-220,0,-160); ground.receiveShadow=true;
+  const ground=plane(3600,5600,M.ground,-820,0,-1700); ground.receiveShadow=true;
   /* vias reais: calçada + asfalto com largura real + faixa amarela */
   const walk=new THREE.Mesh(ribbonGeometry(data.roads,1.7,.03,6),M.sidewalk);
   walk.receiveShadow=true; scene.add(walk);
@@ -1041,8 +1078,8 @@ function scatterProps(propChunkMap){
     const p=randomRoadPoint(), s=p.seg, off=rr(-s.w/2,s.w/2);
     const x=p.x+Math.cos(s.ang)*off, z=p.z-Math.sin(s.ang)*off;
     if(inBaseRect(x,z,2)) continue;
-    dummy.position.set(x,rr(.1,.4),z); dummy.rotation.set(rnd()*.6,rnd()*3,rnd()*.6);
-    dummy.scale.set(rr(.4,1.9),rr(.2,.8),rr(.4,1.6)); dummy.updateMatrix();
+    dummy.position.set(x,rr(.05,.2),z); dummy.rotation.set(rnd()*.6,rnd()*3,rnd()*.6);
+    dummy.scale.set(rr(.3,1.1),rr(.12,.45),rr(.3,1.0)); dummy.updateMatrix();
     debris.setMatrixAt(di,dummy.matrix);
     debris.setColorAt(di,tmpColor.setHex(pick([0x8a8578,0x6e5a44,0x7d7d78,0x5e4a38,0x9a8a70])));
     di++;
@@ -1146,7 +1183,7 @@ function scatterProps(propChunkMap){
 }
 async function loadMap(){
   try{
-    const parts=await Promise.all([1,2,3,4].map(async i=>{const r=await fetch('map-data-'+i+'.json');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}));
+    const parts=await Promise.all([1,2,3,4,5,6,7,8].map(async i=>{const r=await fetch('map-data-'+i+'.json');if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}));
     const data={meta:parts[0].meta,buildings:parts.flatMap(p=>p.buildings),roads:parts.flatMap(p=>p.roads),pois:parts.flatMap(p=>p.pois)};
     const stats=buildCity(data);
     mapReady=true; window.__E9_READY=true; $('errOverlay').style.display='none';
@@ -1154,7 +1191,7 @@ async function loadMap(){
     console.log('[ESTAÇÃO 9] cidade real pronta:',stats,'vias:',roadSegs.length,'POIs:',pois.length);
   }catch(err){
     console.error('[ESTAÇÃO 9] falha ao carregar o mapa',err);
-    window.__E9_FAIL('Não foi possível carregar <b>map-data-1..4.json</b> (o mapa real da cidade).<br>Ele precisa estar na mesma pasta do index.html e a página deve ser aberta por um servidor (http/https), não como arquivo local.');
+    window.__E9_FAIL('Não foi possível carregar <b>map-data-1..8.json</b> (o mapa real da cidade).<br>Ele precisa estar na mesma pasta do index.html e a página deve ser aberta por um servidor (http/https), não como arquivo local.');
   }
 }
 
@@ -1436,7 +1473,7 @@ function buildCamp(){
   /* sobreviventes */
   const defs=[
     {name:'Marta', role:'líder do acampamento', x:-1.6, z:-1.6, shirt:0x8a4a3a, pants:0x3a3f4a, hair:0x2a2019},
-    {name:'Seu Jorge', role:'mecânico', x:2.7, z:2.2, shirt:0x4a5a6e, pants:0x55483a, hair:0x6e6258},
+    {name:'Seu Jorge', role:'lenhador', x:2.7, z:2.2, shirt:0x4a5a6e, pants:0x55483a, hair:0x6e6258},
     {name:'Lia', role:'batedora', x:-3.4, z:2.9, shirt:0x3f6b4c, pants:0x2e3430, hair:0x1c1c1c},
     {name:'Rafa', role:'cozinheiro', x:3.9, z:-2.4, shirt:0xb07a34, pants:0x4a4238, hair:0x4a3a28},
   ];
@@ -1696,6 +1733,10 @@ addEventListener('keydown',e=>{
   if(e.key.toLowerCase()==='f') doMelee();
   if(e.key.toLowerCase()==='e') interact();
   if(e.key.toLowerCase()==='r') startReload();
+  if(e.key.toLowerCase()==='i') toggleInv();
+  if(e.key.toLowerCase()==='c') toggleWheel();
+  if(e.key.toLowerCase()==='l') toggleLamp();
+  if(['1','2','3','4'].includes(e.key)) useQuick(+e.key-1);
 });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('wheel',e=>{ viewTarget=clamp(viewTarget+Math.sign(e.deltaY)*3.2,16,52); },{passive:true});
@@ -2143,9 +2184,11 @@ function animate(){
     updateZombies(dt);
     updateLoot(dt);
     updateCamp(dt);
+    updateV5(dt);
   } else {
     updateZombies(dt);
     updateCamp(dt);
+    updateV5(dt);
   }
   updateParticles(dt);
   for(const tr of tracers) if(tr.t>0){ tr.t-=dt; tr.mesh.material.opacity=Math.max(0,tr.t/.09)*.95;
@@ -2162,7 +2205,7 @@ function animate(){
                       camTarget.z+CAM_OFF.z+rr(-1,1)*shake*.14);
   camera.lookAt(camTarget.x,camTarget.y,camTarget.z);
   const sx=Math.round(focus.x/2)*2, sz=Math.round(focus.z/2)*2;
-  sun.position.set(sx+46,44,sz+20); sun.target.position.set(sx,0,sz);
+  sun.position.set(sx+sunDir.x*70,sunDir.y*70,sz+sunDir.z*70); sun.target.position.set(sx,0,sz);
 
   chunkT-=dt;
   if(chunkT<=0){ chunkT=.5; updateChunks(focus.x,focus.z); }
@@ -2193,6 +2236,11 @@ function animatePlayer(dt,moving,speedNorm=0){
     P.legL.pivot.rotation.set(-.55,0,.62); P.legR.pivot.rotation.set(-.55,0,-.62);
     P.torso.position.y=.98+Math.abs(Math.sin(horse.phase))*.06;
   }
+  const crouch=(player.aiming&&!moving&&player.mode==='foot')?1:0;
+  player.crouch=lerp(player.crouch||0,crouch,dt*9);
+  P.group.scale.y=1.2*(1-player.crouch*.24);
+  P.legL.pivot.rotation.x+=player.crouch*.85; P.legR.pivot.rotation.x-=player.crouch*.55;
+  P.torso.rotation.x=player.crouch*.22;
   P.group.rotation.y=player.angle;
 }
 function t2(){ return performance.now()/1000; }
@@ -2203,7 +2251,7 @@ function updatePlayer(dt){
       player.mag+=take; player.reserve-=take; blip(520,.07,.06); } }
 
   /* mira */
-  let aiming=false;
+  let aiming=false; player.aiming=false;
   if(aimTouchId!==null&&screenToGround(aimTouchX,aimTouchY,aimPoint)) aiming=true;
   else if(mouseAim&&screenToGround(mouseX,mouseY,aimPoint)) aiming=true;
   const firing=mouseFire||touchFire;
@@ -2218,6 +2266,7 @@ function updatePlayer(dt){
     const dx=aimPoint.x-player.pos.x, dz=aimPoint.z-player.pos.z;
     if(Math.hypot(dx,dz)>.7) player.angle=angLerp(player.angle,Math.atan2(dx,dz),1-Math.pow(.000001,dt));
   }
+  player.aiming=aiming||firing;
   if(firing) doShoot();
 
   /* movimento relativo à tela isométrica */
@@ -2245,8 +2294,8 @@ function updatePlayer(dt){
     const ox=vehicle.pos.x, oz=vehicle.pos.z;
     vehicle.pos.x+=fx*vehicle.speed*dt;
     vehicle.pos.z+=fz*vehicle.speed*dt;
-    vehicle.pos.x=clamp(vehicle.pos.x,-1080,650);
-    vehicle.pos.z=clamp(vehicle.pos.z,-1020,710);
+    vehicle.pos.x=clamp(vehicle.pos.x,-2280,645);
+    vehicle.pos.z=clamp(vehicle.pos.z,-4115,700);
     collide(vehicle.pos,1.25,0);
     const moved=Math.hypot(vehicle.pos.x-ox,vehicle.pos.z-oz);
     if(Math.abs(vehicle.speed)*dt>.25&&moved<Math.abs(vehicle.speed)*dt*.35){
@@ -2281,8 +2330,8 @@ function updatePlayer(dt){
       horse.angle=angLerp(horse.angle,Math.atan2(mx,mz),1-Math.pow(.004,dt));
     horse.pos.x+=Math.sin(horse.angle)*horse.speed*dt;
     horse.pos.z+=Math.cos(horse.angle)*horse.speed*dt;
-    horse.pos.x=clamp(horse.pos.x,-1080,650);
-    horse.pos.z=clamp(horse.pos.z,-1020,710);
+    horse.pos.x=clamp(horse.pos.x,-2280,645);
+    horse.pos.z=clamp(horse.pos.z,-4115,700);
     collide(horse.pos,.85,0);
     horse.group.rotation.y=horse.angle;
     horse.phase+=dt*(2.2+horse.speed*1.05);
@@ -2321,11 +2370,17 @@ function updatePlayer(dt){
       const p=player.platform, {lx,lz}=platformLocal(p,player.pos.x,player.pos.z);
       const w=platformWorld(p,clamp(lx,-p.hw,p.hw),clamp(lz,-p.hd,p.hd));
       player.pos.x=w.x; player.pos.z=w.z; player.pos.y=p.y;
+    } else if(insideRoom){
+      player.pos.x=clamp(player.pos.x,insideRoom.cx-10.2,insideRoom.cx+10.2);
+      player.pos.z=clamp(player.pos.z,insideRoom.cz-7.2,insideRoom.cz+7.2);
+      player.pos.y=0;
     } else {
       collide(player.pos,.48,player.pos.y);
     }
-    player.pos.x=clamp(player.pos.x,-1080,650);
-    player.pos.z=clamp(player.pos.z,-1020,710);
+    if(!insideRoom){
+      player.pos.x=clamp(player.pos.x,-2280,645);
+      player.pos.z=clamp(player.pos.z,-4115,700);
+    }
   }
   animatePlayer(dt,player.moving);
 
@@ -2420,10 +2475,10 @@ function updateLoot(dt){
           (player.supplies>=3?' — volte ao acampamento!':''),3000);
         updateHud();
       }
-      else if(l.type==='comida'){ player.hunger=clamp(player.hunger+42,0,100); toast('🥫 Comeu — fome recuperada'); }
-      else if(l.type==='agua'){ player.thirst=clamp(player.thirst+46,0,100); toast('💧 Bebeu água — sede recuperada'); }
+      else if(l.type==='comida'){ player.inv.comida++; toast('🥫 Comida na mochila ('+player.inv.comida+') — tecla 1'); renderQuick(); }
+      else if(l.type==='agua'){ player.inv.agua++; toast('💧 Água na mochila ('+player.inv.agua+') — tecla 2'); renderQuick(); }
       else if(l.type==='municao'){ player.reserve+=24; toast('🔸 +24 de munição'); }
-      else { player.hp=clamp(player.hp+38,0,100); toast('✚ Remédio usado — vida recuperada'); }
+      else { player.inv.remedio++; toast('✚ Remédio na mochila ('+player.inv.remedio+') — tecla 3'); renderQuick(); }
       blip(660,.12,.07); setTimeout(()=>blip(880,.12,.06),90);
       spawnParticles(g.position.x,.8,g.position.z,LOOT[l.type].color,12,2.2,2.6);
       placeLoot(l,player.pos);
@@ -2431,12 +2486,467 @@ function updateLoot(dt){
   }
 }
 
+
+/* ============================== v5: ambiente, conversa, companheiro, comunidade, interiores, noite ============================== */
+player.inv={comida:1,agua:1,remedio:1,municao:0};
+const baseState={name:'ESTAÇÃO 9',level:1,food:6,water:6,med:3,tools:0};
+let companion=null, compMode='seguir', compCd=0;
+const sunDir=new THREE.Vector3(.75,.62,.3).normalize();
+let dayT=.42, lampOn=false, lampManual=false;   // dia de 300s, começa de manhã
+const lamp=new THREE.SpotLight(0xffe6b0,0,42,.62,.45,1.2);
+scene.add(lamp); scene.add(lamp.target);
+const baseFire=new THREE.Group(); baseFire.position.set(-5.5,0,11.8); scene.add(baseFire);
+for(let i=0;i<7;i++){ const a=i/7*Math.PI*2;
+  const st=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,0),std({color:0x8d8a80,roughness:1,flatShading:true}));
+  st.position.set(Math.cos(a)*.8,.13,Math.sin(a)*.8); baseFire.add(st); }
+const bf1=new THREE.Mesh(new THREE.ConeGeometry(.4,1.1,10),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.85}));
+bf1.position.y=.7; baseFire.add(bf1);
+const bf2=new THREE.Mesh(new THREE.ConeGeometry(.22,.75,10),new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.9}));
+bf2.position.y=.64; baseFire.add(bf2);
+const baseFireLight=new THREE.PointLight(0xff9a3c,6,18,1.9);
+baseFireLight.position.set(-5.5,1.6,11.8); scene.add(baseFireLight);
+
+/* mato alto balançando + papéis/entulho nas ruas + cercas de madeira */
+const grassUniform={value:0};
+function scatterV5(){
+  if(!roadSegs.length) return;
+  const dummy=new THREE.Object3D();
+  const bladeTex=canvasTex(128,128,(g,w,h)=>{ g.clearRect(0,0,w,h);
+    for(let i=0;i<46;i++){ const x=8+rnd()*(w-16);
+      g.strokeStyle=pick(['#5d6b3a','#75824a','#49582e','#8a9458','#6b7040']);
+      g.lineWidth=rr(2,4); g.beginPath(); g.moveTo(x,h);
+      g.quadraticCurveTo(x+rr(-8,8),h*.5,x+rr(-20,20),rr(2,h*.4)); g.stroke(); } });
+  const grassMat=std({map:bladeTex,transparent:true,alphaTest:.32,side:THREE.DoubleSide,roughness:1});
+  grassMat.onBeforeCompile=sh=>{ sh.uniforms.uT=grassUniform;
+    sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n transformed.x += sin(uT*1.7 + float(gl_InstanceID)*1.37) * position.y * .16;'); };
+  const cross=new THREE.BufferGeometry();
+  const pos=[],uv=[],idx=[];
+  for(let q=0;q<2;q++){ const a=q*Math.PI/2,c=Math.cos(a)*.55,s2=Math.sin(a)*.55,b=q*4;
+    pos.push(-c,0,-s2, c,0,s2, c,1.05,s2, -c,1.05,-s2);
+    uv.push(0,1,1,1,1,0,0,0); idx.push(b,b+1,b+2,b,b+2,b+3); }
+  cross.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  cross.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); cross.setIndex(idx);
+  cross.computeVertexNormals();
+  const N=5200, grass=new THREE.InstancedMesh(cross,grassMat,N);
+  let gi=0;
+  for(let i=0;i<N*3&&gi<N;i++){
+    const s=pick(roadSegs), t=rnd();
+    const edge=rnd()<.72;
+    const off=edge?(s.w/2+rr(.2,2.6))*(rnd()<.5?-1:1):rr(-s.w/2,s.w/2);
+    const nx=-(s.z2-s.z1)/(s.len||1), nz=(s.x2-s.x1)/(s.len||1);
+    const x=lerp(s.x1,s.x2,t)+nx*off, z=lerp(s.z1,s.z2,t)+nz*off;
+    if(Math.abs(x)<BASE.hw+1&&Math.abs(z)<BASE.hd+1) continue;
+    if(insideBuilding(x,z,.4)) continue;
+    dummy.position.set(x,0,z); dummy.rotation.set(0,rnd()*3.14,0);
+    dummy.scale.set(rr(.8,1.7),rr(.75,1.5),rr(.8,1.7)); dummy.updateMatrix();
+    grass.setMatrixAt(gi++,dummy.matrix);
+  }
+  grass.count=gi; grass.frustumCulled=false; scene.add(grass);
+  /* papéis e entulho claro espalhados no asfalto */
+  const papers=new THREE.InstancedMesh(new THREE.PlaneGeometry(.55,.75),
+    std({color:0xd9d2bd,roughness:1,side:THREE.DoubleSide}),1100);
+  let pi=0;
+  for(let i=0;i<3300&&pi<1100;i++){
+    const s=pick(roadSegs), t=rnd(), off=rr(-s.w/2,s.w/2);
+    const nx=-(s.z2-s.z1)/(s.len||1), nz=(s.x2-s.x1)/(s.len||1);
+    const x=lerp(s.x1,s.x2,t)+nx*off, z=lerp(s.z1,s.z2,t)+nz*off;
+    dummy.position.set(x,.075,z); dummy.rotation.set(-Math.PI/2,0,rnd()*3.14);
+    dummy.scale.setScalar(rr(.6,1.7)); dummy.updateMatrix();
+    papers.setMatrixAt(pi++,dummy.matrix);
+    papers.setColorAt(pi-1,tmpColor.setHex(pick([0xd9d2bd,0xcac2ac,0xe6e0cc,0xb9b09a,0xcfc8b8])));
+  }
+  papers.count=pi; papers.frustumCulled=false; papers.receiveShadow=true; scene.add(papers);
+  /* cercas de madeira de quintal ao longo de algumas vias */
+  const posts=new THREE.InstancedMesh(boxGeo(.13,1.35,.13),M.wood,900);
+  const rails=new THREE.InstancedMesh(boxGeo(2.4,.11,.05),M.wood,450);
+  let fi=0,ri=0;
+  for(let i=0;i<260&&fi<880;i++){
+    const s=pick(roadSegs); if(s.len<26) continue;
+    const side=rnd()<.5?-1:1, off=(s.w/2+rr(3.2,5.5))*side;
+    const nx=-(s.z2-s.z1)/s.len, nz=(s.x2-s.x1)/s.len;
+    const bx=lerp(s.x1,s.x2,.25)+nx*off, bz=lerp(s.z1,s.z2,.25)+nz*off;
+    if(Math.abs(bx)<BASE.hw+3&&Math.abs(bz)<BASE.hd+3) continue;
+    if(insideBuilding(bx,bz,2)) continue;
+    const dx=(s.x2-s.x1)/s.len, dz=(s.z2-s.z1)/s.len, ang=Math.atan2(dx,dz);
+    for(let k=0;k<7&&fi<900;k++){
+      dummy.position.set(bx+dx*k*2.4,.67,bz+dz*k*2.4);
+      dummy.rotation.set(rr(-.04,.04),ang,rr(-.04,.04)); dummy.scale.setScalar(rr(.9,1.1));
+      dummy.updateMatrix(); posts.setMatrixAt(fi++,dummy.matrix);
+      if(k<6&&ri<450){ dummy.position.set(bx+dx*(k*2.4+1.2),.95,bz+dz*(k*2.4+1.2));
+        dummy.rotation.set(0,ang+Math.PI/2,0); dummy.scale.setScalar(1);
+        dummy.updateMatrix(); rails.setMatrixAt(ri++,dummy.matrix); }
+    }
+  }
+  posts.count=fi; rails.count=ri;
+  posts.frustumCulled=rails.frustumCulled=false;
+  posts.castShadow=true; scene.add(posts); scene.add(rails);
+}
+
+/* ---------- conversa em painel lateral com opções ---------- */
+let talkNpc=null;
+function showTalk(npc,text,opts){
+  talkNpc=npc;
+  $('talkName').textContent=npc.name;
+  $('talkRole').textContent=npc.role+(companion===npc?' · companheiro':'');
+  $('talkText').textContent=text;
+  const box=$('talkOpts'); box.innerHTML='';
+  for(const [label,fn] of opts){
+    const b=document.createElement('button'); b.className='optBtn'; b.textContent=label;
+    b.addEventListener('click',()=>{ blip(540,.07,.05); fn(); });
+    box.appendChild(b);
+  }
+  $('talkPanel').style.display='block';
+}
+function closeTalk(){ talkNpc=null; $('talkPanel').style.display='none'; }
+function recruit(npc){
+  if(companion){ showTalk(npc,'Você já anda com '+companion.name+'. Um de cada vez, senão vira bagunça.',
+    [['OK',closeTalk]]); return; }
+  if(player.reputation<10&&quest.state!=='done'){
+    showTalk(npc,'Ainda não te conheço direito. Ajuda o acampamento primeiro — fala com a Marta.',
+      [['OK',closeTalk]]); return; }
+  companion=npc; npc.recruited=true; compMode='seguir';
+  const wp=new THREE.Vector3(); npc.group.getWorldPosition(wp);
+  scene.attach(npc.group); npc.pos=npc.group.position;
+  showTalk(npc,'Fechado. Ando com você — me comanda com a tecla C ou o botão 📣.',
+    [['Vamos nessa',closeTalk]]);
+  toast('🤝 '+npc.name+' agora é seu companheiro (C = comandos)',4200);
+}
+const _talkToOrig=talkTo;
+talkTo=function(npc){
+  const dx=player.pos.x-npc.group.getWorldPosition(new THREE.Vector3()).x;
+  const dz=player.pos.z-npc.group.getWorldPosition(new THREE.Vector3()).z;
+  npc.group.rotation.y=Math.atan2(dx,dz);
+  if(companion===npc){
+    showTalk(npc,'Estou com você. O que manda? (modo atual: '+compMode+')',[
+      ['Gerenciar comunidade',()=>{ closeTalk(); toggleInv(true); }],
+      ['Tarefas — roda de comandos',()=>{ closeTalk(); toggleWheel(true); }],
+      ['Tchau',closeTalk],
+    ]); return;
+  }
+  if(npc.name==='Marta'){
+    if(quest.state==='active'&&player.supplies>=3){
+      showTalk(npc,'Você conseguiu os 3 suprimentos! Isso mantém o acampamento de pé.',[
+        ['Entregar suprimentos',()=>{
+          player.supplies-=3; quest.state='done'; player.reserve+=48;
+          player.hp=clamp(player.hp+30,0,100); player.reputation+=10;
+          baseState.food+=3; baseState.water+=2;
+          toast('✅ +48 munição, +30 vida, reputação '+player.reputation,4200);
+          blip(880,.14,.07); updateHud();
+          showTalk(npc,'Toma munição e curativo. E conte com a gente.',[
+            ['Gerenciar comunidade',()=>{ closeTalk(); toggleInv(true); }],
+            ['Tchau',closeTalk]]);
+        }],
+        ['Tchau',closeTalk]]);
+    } else if(quest.state==='none'){
+      showTalk(npc,'Você é o da base dos Bombeiros? Estamos sem comida e água. Traz 3 suprimentos do saque das ruas que pago com munição e curativo.',[
+        ['OK — aceito a missão',()=>{ quest.state='active'; player.supplies=0;
+          toast('📋 Missão: trazer 3 suprimentos para a Marta (0/3)',3600); updateHud(); closeTalk(); }],
+        ['Gerenciar comunidade',()=>{ closeTalk(); toggleInv(true); }],
+        ['Tchau',closeTalk]]);
+    } else if(quest.state==='active'){
+      showTalk(npc,'Você trouxe '+player.supplies+' de 3 suprimentos. Comida e água aparecem no saque das ruas (marcadores amarelos).',[
+        ['OK',closeTalk],
+        ['Gerenciar comunidade',()=>{ closeTalk(); toggleInv(true); }],
+        ['Tchau',closeTalk]]);
+    } else {
+      showTalk(npc,'Obrigada de novo pelo que fez pelo acampamento. Quer outra tarefa?',[
+        ['OK — outra tarefa',()=>{ quest.state='none'; closeTalk(); talkTo(npc); }],
+        ['Gerenciar comunidade',()=>{ closeTalk(); toggleInv(true); }],
+        ['Tchau',closeTalk]]);
+    }
+    return;
+  }
+  const lore={
+    'Seu Jorge':'Corto lenha e conserto o que der. Essa picape da sua base ainda roda? Cuida bem dela: caminhão parado é escada, picape andando é fuga.',
+    'Lia':'Eu bato as ruas daqui até o Arruda. Infectado anda em bando perto de mercado. De cima de telhado ou caminhão você acerta muito mais forte.',
+    'Rafa':'Com a horta da sua base e o que você saquear, ninguém aqui passa fome. Se achar comida enlatada, traz pra Marta que eu transformo em janta.',
+  }[npc.name]||'Bom te ver por aqui.';
+  showTalk(npc,lore,[
+    ['OK',closeTalk],
+    ['Cuidar',()=>{
+      if(player.inv.remedio>0){ player.inv.remedio--; player.reputation+=2; renderQuick();
+        showTalk(npc,'Valeu pelo remédio. Me sinto melhor já. (+2 reputação)',[['Tchau',closeTalk]]); }
+      else showTalk(npc,'Não precisa se preocupar comigo agora. Guarda seu remédio.',[['Tchau',closeTalk]]);
+      updateHud();
+    }],
+    ['Recrutar como companheiro',()=>recruit(npc)],
+    ['Tchau',closeTalk],
+  ]);
+};
+const _nearestNpcOrig=nearestNpc;
+nearestNpc=function(){
+  let best=_nearestNpcOrig(), bd=best?d2(CAMP.x+best.x,CAMP.z+best.z,player.pos.x,player.pos.z):1e12;
+  if(companion){ const dd=d2(companion.pos.x,companion.pos.z,player.pos.x,player.pos.z);
+    if(dd<3.4*3.4&&dd<bd) best=companion; }
+  return best;
+};
+const _currentInteractOrig=currentInteract;
+currentInteract=function(){
+  if(player.mode==='foot'&&!player.platform){
+    for(const d of interiorDoors){
+      if(d2(d.x,d.z,player.pos.x,player.pos.z)<3.2*3.2)
+        return {kind:'interior',door:d,label:d.label,btn:'ENTRAR',d:1};
+    }
+    if(insideRoom&&d2(insideRoom.exitX,insideRoom.exitZ,player.pos.x,player.pos.z)<3.4*3.4)
+      return {kind:'exitInterior',label:'sair para a rua',btn:'SAIR',d:1};
+  }
+  const it=_currentInteractOrig();
+  if(it&&it.kind==='talk') it.d=d2(it.npc.group.getWorldPosition(new THREE.Vector3()).x,
+    it.npc.group.getWorldPosition(new THREE.Vector3()).z,player.pos.x,player.pos.z);
+  return it;
+};
+const _interactOrig=interact;
+interact=function(){
+  if(talkNpc){ closeTalk(); return; }
+  const it=currentInteract();
+  if(it&&it.kind==='interior'){ enterInterior(it.door); return; }
+  if(it&&it.kind==='exitInterior'){ exitInterior(); return; }
+  _interactOrig();
+};
+
+/* ---------- roda de comandos do companheiro ---------- */
+function toggleWheel(force){
+  const w=$('wheel');
+  const show=force===true||w.style.display!=='flex';
+  if(!companion){ if(show) toast('Nenhum companheiro ainda — recrute no acampamento (⌂ azul)'); return; }
+  w.style.display=show?'flex':'none';
+  if(!show) return;
+  w.innerHTML='';
+  for(const [label,mode] of [['🚶 Seguir','seguir'],['⚔ Atacar','atacar'],
+      ['🛑 Manter posição','manter'],['🕊 Evitar combate','evitar']]){
+    const b=document.createElement('button'); b.textContent=label;
+    if(compMode===mode) b.style.background='rgba(255,211,77,.35)';
+    b.addEventListener('click',()=>{ compMode=mode; w.style.display='none';
+      toast('📣 '+companion.name+': '+label); blip(700,.09,.06); });
+    w.appendChild(b);
+  }
+}
+function updateCompanion(dt){
+  if(!companion) return;
+  const n=companion, t=performance.now()/1000;
+  compCd-=dt;
+  let tx=null,tz=null,speed=6.4;
+  let target=null,bd=30*30;
+  for(const z of zombies){ if(!z.alive) continue;
+    const dd=d2(z.pos.x,z.pos.z,n.pos.x,n.pos.z);
+    if(dd<bd){ bd=dd; target=z; } }
+  if(compMode==='atacar'&&target){ tx=target.pos.x; tz=target.pos.z; speed=7.6; }
+  else if(compMode==='seguir'||compMode==='evitar'){
+    const bx=player.pos.x-Math.sin(player.angle)*2.6, bz=player.pos.z-Math.cos(player.angle)*2.6;
+    if(d2(bx,bz,n.pos.x,n.pos.z)>2.2*2.2){ tx=bx; tz=bz;
+      speed=d2(bx,bz,n.pos.x,n.pos.z)>14*14?11.5:6.8; }
+    if(compMode==='evitar'&&target&&bd<7*7){
+      tx=n.pos.x+(n.pos.x-target.pos.x); tz=n.pos.z+(n.pos.z-target.pos.z); speed=8.6; }
+  }
+  if(d2(player.pos.x,player.pos.z,n.pos.x,n.pos.z)>48*48&&!insideRoom)
+    n.pos.set(player.pos.x-Math.sin(player.angle)*4,0,player.pos.z-Math.cos(player.angle)*4);
+  let moving=false;
+  if(tx!==null&&player.mode==='foot'){
+    const dx=tx-n.pos.x,dz=tz-n.pos.z,dist=Math.hypot(dx,dz);
+    if(dist>.8){ n.pos.x+=dx/dist*speed*dt; n.pos.z+=dz/dist*speed*dt;
+      n.group.rotation.y=angLerp(n.group.rotation.y,Math.atan2(dx,dz),dt*8); moving=true; }
+    collide(n.pos,.46,0);
+  }
+  if(player.mode!=='foot'){ /* acompanha de longe, sem travar veículo/cavalo */
+    const dd=d2(player.pos.x,player.pos.z,n.pos.x,n.pos.z);
+    if(dd>26*26){ n.pos.set(player.pos.x-Math.sin(player.angle)*4,0,player.pos.z-Math.cos(player.angle)*4); }
+  }
+  n.phase+=dt*(moving?9:1.7);
+  const sw=moving?Math.sin(n.phase)*.7:0;
+  n.legL.pivot.rotation.x=sw; n.legR.pivot.rotation.x=-sw;
+  n.group.position.y=moving?Math.abs(Math.sin(n.phase))*.06:0;
+  if(compMode!=='evitar'&&target&&bd<2.1*2.1&&compCd<=0){
+    compCd=.85; n.armR.pivot.rotation.x=-2.2;
+    damageZombie(target,34,(target.pos.x-n.pos.x)*2.2,(target.pos.z-n.pos.z)*2.2);
+    noiseBurst(.12,900,.08,'bandpass');
+  } else n.armR.pivot.rotation.x=lerp(n.armR.pivot.rotation.x,moving?-sw*.8:-.12,dt*7);
+  n.armL.pivot.rotation.x=moving?sw*.8:.12;
+}
+
+/* ---------- mochila / comunidade / quickslots ---------- */
+const QUICK=[['comida','🥫','Comida'],['agua','💧','Água'],['remedio','✚','Remédio'],['municao','🔸','Munição']];
+function renderQuick(){
+  const q=$('quick'); q.innerHTML='';
+  QUICK.forEach(([key,icon],i)=>{
+    const d=document.createElement('div'); d.className='qslot';
+    d.innerHTML=icon+'<small>'+(i+1)+' · '+(player.inv[key]||0)+'</small>';
+    d.addEventListener('pointerdown',e=>{ e.preventDefault(); useQuick(i); });
+    q.appendChild(d);
+  });
+}
+function useQuick(i){
+  if(!started||dead) return;
+  const key=QUICK[i][0];
+  if(!player.inv[key]){ toast('Sem '+QUICK[i][2].toLowerCase()+' na mochila — saqueie as ruas'); return; }
+  player.inv[key]--;
+  if(key==='comida'){ player.hunger=clamp(player.hunger+42,0,100); toast('🥫 Comeu — fome recuperada'); }
+  if(key==='agua'){ player.thirst=clamp(player.thirst+46,0,100); toast('💧 Bebeu água — sede recuperada'); }
+  if(key==='remedio'){ player.hp=clamp(player.hp+38,0,100); toast('✚ Remédio usado — vida recuperada'); }
+  if(key==='municao'){ player.reserve+=24; toast('🔸 +24 de munição na reserva'); }
+  blip(660,.1,.06); renderQuick(); updateHud();
+}
+function toggleInv(force){
+  const p=$('invPanel');
+  const show=force===true||p.style.display!=='block';
+  p.style.display=show?'block':'none';
+  if(!show) return;
+  const days=v=>Math.max(0,Math.floor(v/2))+' dia(s)';
+  p.innerHTML='<h2>🎒 MOCHILA / COMUNIDADE</h2>'+
+    '<div style="color:#cfc7a8;font-size:12.5px;margin-bottom:8px">Base nível '+baseState.level+
+    ' · reputação '+player.reputation+(companion?' · companheiro: '+companion.name+' ('+compMode+')':'')+'</div>'+
+    QUICK.map(([k,icon,label])=>'<div class="row"><span>'+icon+' '+label+' (mochila)</span><b>'+player.inv[k]+'</b></div>').join('')+
+    '<div class="row"><span>🍞 Comida da base</span><b>'+baseState.food+' · '+days(baseState.food)+'</b></div>'+
+    '<div class="row"><span>💧 Água da base</span><b>'+baseState.water+' · '+days(baseState.water)+'</b></div>'+
+    '<div class="row"><span>✚ Saúde/tratamento</span><b>'+baseState.med+' · '+days(baseState.med)+'</b></div>'+
+    '<div class="row"><span>🧰 Ferramentas</span><b>'+baseState.tools+'</b></div>'+
+    '<input id="baseName" maxlength="24" value="'+baseState.name.replace(/"/g,'')+'" aria-label="Nome da base">'+
+    '<button class="optBtn" id="btnRename">✏ Renomear base</button>'+
+    '<button class="optBtn" id="btnDeposit">📦 Depositar suprimentos da mochila na base</button>'+
+    '<button class="optBtn" id="btnUpgrade">⬆ Melhorar base (nível '+(baseState.level+1)+
+      ': 4 comida + 4 água + 1 ferramenta)</button>'+
+    '<button class="optBtn" id="btnCloseInv">Fechar (I)</button>';
+  $('btnCloseInv').addEventListener('click',()=>toggleInv());
+  $('btnRename').addEventListener('click',()=>{
+    const v=$('baseName').value.trim().toUpperCase();
+    if(!v) return; baseState.name=v;
+    if(window.__gateSign) window.__gateSign.material=
+      std({map:signTex(v,'#232a20','#ffd34d',768,110,64),roughness:.85});
+    toast('🏠 Base renomeada para '+v); blip(760,.1,.06);
+  });
+  $('btnDeposit').addEventListener('click',()=>{
+    baseState.food+=player.inv.comida; baseState.water+=player.inv.agua;
+    baseState.med+=player.inv.remedio;
+    player.inv.comida=player.inv.agua=player.inv.remedio=0;
+    renderQuick(); toggleInv(true); toast('📦 Suprimentos depositados na base');
+  });
+  $('btnUpgrade').addEventListener('click',()=>{
+    if(baseState.food<4||baseState.water<4||baseState.tools<1){
+      toast('Faltam suprimentos: precisa 4 comida, 4 água e 1 ferramenta (interiores 🧰)',3600); return; }
+    baseState.food-=4; baseState.water-=4; baseState.tools--; baseState.level++;
+    player.reputation+=5; updateHud(); toggleInv(true);
+    toast('⬆ Base nível '+baseState.level+'! +5 reputação',3800); blip(880,.16,.08);
+  });
+}
+
+/* ---------- interiores escuros com lanterna ---------- */
+const interiorDoors=[
+  {x:-9.6,z:-2.2,label:'entrar no galpão do quartel',room:0},
+  {x:26,z:34,label:'entrar no depósito',room:1},
+  {x:-34,z:52,label:'entrar na loja saqueada',room:2},
+];
+let insideRoom=null, returnSpot=null;
+const rooms=[];
+function buildRoom(idx,cx,cz,title){
+  const g=new THREE.Group(); g.position.set(cx,0,cz); scene.add(g);
+  const wallM=std({color:0x6b6252,map:texConcrete,roughness:1});
+  plane(22,16,std({color:0x4c463c,map:texConcrete,roughness:1}),0,.02,0,g);
+  box(22,4.6,.4,wallM,0,2.3,-8,g); box(22,1.0,.4,wallM,0,.5,8,g);
+  box(.4,4.6,16,wallM,-11,2.3,0,g); box(.4,1.0,16,wallM,11,.5,0,g);
+  for(let i=0;i<5;i++){ /* prateleiras com caixas */
+    const sx=-8+i*4;
+    box(3,.12,1.1,M.steel,sx,1.1,-7.2,g); box(3,.12,1.1,M.steel,sx,2.2,-7.2,g);
+    for(let k=0;k<3;k++) box(.85,.8,.85,k%2?M.camo:M.wood,sx-1+k,1.55,-7.2,g).rotation.y=rr(-.2,.2);
+    for(let k=0;k<2;k++) box(.8,.75,.8,M.wood,sx-.6+k*1.2,2.65,-7.2,g);
+  }
+  for(const [x,z] of [[-7,4],[7.5,3],[5,-3],[-4,-4]])
+    cyl(.34,.34,.95,std({color:pick([0x33506e,0x8a3324,0x4a5d3a]),map:texRust,roughness:.6,metalness:.4}),x,.48,z,g,14);
+  box(3.4,.14,1.2,M.wood,6.5,.95,6.8,g);
+  const sign=box(9,1.1,.12,std({map:signTex(title,'#232a20','#ffd34d',900,110,52),roughness:.85}),0,3.7,-7.7,g);
+  sign.castShadow=false;
+  /* caixa de ferramentas (loot) */
+  const tb=new THREE.Group(); tb.position.set(rr(-6,6),0,rr(-2,5)); g.add(tb);
+  box(1.05,.5,.55,std({color:0xa31f1a,roughness:.5,metalness:.35}),0,.28,0,tb);
+  box(.7,.1,.14,M.darkMetal,0,.6,0,tb);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.75,.95,28),
+    new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.85,side:THREE.DoubleSide}));
+  ring.rotation.x=-Math.PI/2; ring.position.y=.06; tb.add(ring);
+  const room={group:g,cx,cz,exitX:cx,exitZ:cz+6.6,exitY:-40,toolbox:tb,lootTaken:false,title};
+  rooms.push(room); return room;
+}
+buildRoom(0,3200,-260,'GALPÃO DO QUARTEL');
+buildRoom(1,3400,-260,'DEPÓSITO');
+buildRoom(2,3000,-260,'LOJA SAQUEADA');
+function enterInterior(door){
+  const room=rooms[door.room];
+  returnSpot={x:player.pos.x,z:player.pos.z};
+  insideRoom=room;
+  player.pos.set(room.cx,0,room.cz+6.2); camTarget.set(room.cx,0,room.cz); player.angle=Math.PI;
+  lampOn=true; lampManual=true;
+  toast('🔦 '+room.title+' — escuro aqui dentro. Procure a caixa de ferramentas 🧰',3800);
+  noiseBurst(.2,300,.1);
+}
+function exitInterior(){
+  player.pos.set(returnSpot?returnSpot.x:0,0,returnSpot?returnSpot.z:9);
+  camTarget.set(player.pos.x,0,player.pos.z);
+  insideRoom=null; toast('De volta à rua.',1600); noiseBurst(.15,300,.08);
+}
+function toggleLamp(){ lampManual=true; lampOn=!lampOn;
+  toast(lampOn?'🔦 Lanterna ligada':'🔦 Lanterna desligada',1400); blip(900,.05,.04); }
+bindBtn('bInv',()=>{ if(started&&!dead) toggleInv(); });
+bindBtn('bCmd',()=>{ if(started&&!dead) toggleWheel(); });
+bindBtn('bLamp',()=>{ if(started&&!dead) toggleLamp(); });
+renderQuick();
+
+/* ---------- ciclo dia/noite + lanterna + fogueiras ---------- */
+const _cDay=new THREE.Color(0xc9c4b2), _cDusk=new THREE.Color(0xd9a06a),
+      _cNight=new THREE.Color(0x141a24), _cTmp=new THREE.Color();
+function updateV5(dt){
+  grassUniform.value=performance.now()/1000;
+  updateCompanion(dt);
+  if(started&&!dead) dayT=(dayT+dt/300)%1;
+  const ang=dayT*Math.PI*2-Math.PI/2;                 // 0 = amanhecer
+  const elev=Math.sin(ang);
+  const dayK=clamp(elev*1.6+.25,0,1);
+  sunDir.set(Math.cos(ang)*.85,Math.max(.14,elev),.38).normalize();
+  sun.intensity=lerp(.12,2.65,dayK);
+  sun.color.setHex(elev<.32?0xff9a4d:0xffe3b8);
+  hemi.intensity=lerp(.16,.92,dayK);
+  if(elev<0) _cTmp.copy(_cNight);
+  else if(elev<.3) _cTmp.copy(_cDusk).lerp(_cDay,elev/.3);
+  else _cTmp.copy(_cDay);
+  if(insideRoom) _cTmp.setHex(0x0b0d0a);
+  scene.background.copy(_cTmp); scene.fog.color.copy(_cTmp);
+  scene.fog.near=lerp(46,105,dayK); scene.fog.far=lerp(150,295,dayK);
+  const hh=Math.floor(((dayT*24)+6)%24), mm=Math.floor((((dayT*24)+6)%1)*60);
+  $('clock').textContent=(dayK>.45?'☀ ':'🌙 ')+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
+  if(!lampManual) lampOn=dayK<.35||!!insideRoom;
+  const fx=Math.sin(player.angle),fz=Math.cos(player.angle);
+  lamp.position.set(player.pos.x,player.pos.y+2.1,player.pos.z);
+  lamp.target.position.set(player.pos.x+fx*17,player.pos.y+.4,player.pos.z+fz*17);
+  lamp.intensity=lerp(lamp.intensity,lampOn?95:0,dt*10);
+  const fireK=lerp(1.7,.55,dayK);
+  baseFireLight.intensity=(5.5+Math.sin(performance.now()/90)*1.4)*fireK;
+  bf1.scale.set(1,1+Math.sin(performance.now()/110)*.2,1);
+  bf2.scale.set(1,1+Math.cos(performance.now()/95)*.2,1);
+  if(campGroup.userData.fireLight)
+    campGroup.userData.fireLight.intensity=(13+Math.sin(performance.now()/85)*3)*fireK;
+  /* caixa de ferramentas do interior */
+  if(insideRoom&&!insideRoom.lootTaken){
+    const tb=insideRoom.toolbox;
+    const wx=insideRoom.cx+tb.position.x, wz=insideRoom.cz+tb.position.z;
+    if(d2(wx,wz,player.pos.x,player.pos.z)<2.4*2.4){
+      insideRoom.lootTaken=true; tb.visible=false; baseState.tools++;
+      player.inv.municao++; renderQuick();
+      toast('🧰 Caixa de ferramentas! +1 ferramenta p/ melhorar a base, +1 caixa de munição (tecla 4)',4600);
+      blip(760,.12,.07); setTimeout(()=>blip(1020,.14,.07),110);
+    }
+  }
+  if(talkNpc&&d2(talkNpc.group.getWorldPosition(new THREE.Vector3()).x,
+      talkNpc.group.getWorldPosition(new THREE.Vector3()).z,player.pos.x,player.pos.z)>7*7) closeTalk();
+}
+window.__E9V5={get companion(){return companion;},get compMode(){return compMode;},
+  setCompMode:m=>{compMode=m;},baseState,recruit,toggleInv,toggleWheel,enterInterior,
+  exitInterior,interiorDoors,rooms,get insideRoom(){return insideRoom;},
+  setDayT:v=>{dayT=v;},get dayT(){return dayT;},useQuick,showTalk,closeTalk,
+  get talkNpc(){return talkNpc;}};
+
 /* ============================== início ============================== */
 for(const z of zombies){ z.group.visible=false; z.pos.set(0,-60,60); }
 for(const l of loots) l.group.visible=false;
 loadMap().then(()=>{
   if(!mapReady) return;
-  placeCamp();
+  placeCamp(); scatterV5();
   for(const l of loots){ placeLoot(l,{x:0,z:9}); l.group.visible=true; }
   for(const z of zombies){ respawnZombie(z,false); z.group.visible=false; }
   updateHud(); drawMinimap();
