@@ -221,7 +221,7 @@ Regras de ouro:
 
 ## 12. Como começar (desenvolvimento)
 
-> Estado: **protótipo jogável web disponível** em [`PrototypeWeb/index.html`](PrototypeWeb/index.html) — abra o arquivo no navegador do PC ou celular e jogue (cidade isométrica, infectados, rifle/facão, loot, base dos Bombeiros cercada, subir em carros/telhados, minimapa, controles mobile). É a validação jogável da Fase 1; o projeto Unreal (.uproject) segue como incremento seguinte.
+> Estado: **protótipo jogável web disponível** em [`PrototypeWeb/index.html`](PrototypeWeb/index.html) — cidade isométrica, infectados, rifle/facão, loot, base dos Bombeiros cercada, subir em carros/telhados, minimapa e controles mobile. A **v3** (picape dirigível, cavalo montável, acampamento de sobreviventes com diálogo, missão de suprimentos e reputação) está em pull request, aguardando revisão antes de entrar na versão publicada. É a validação jogável da Fase 1; o projeto Unreal (.uproject) segue como incremento seguinte.
 
 Pré-requisitos previstos:
 
@@ -247,7 +247,7 @@ Roadmap de referência das iterações de design: **~24 meses** até uma versão
 | Fase | Entrega |
 |---|---|
 | **0. Fundação** | Este repositório, documentação mestre, projeto UE5, módulo `Core`, câmera isométrica |
-| **1. Protótipo jogável** | ✅ Protótipo web 3D jogável em `PrototypeWeb/` (Three.js, câmera isométrica sobre base de mapa real — recorte real 2,2 km, 5.253 prédios, 709 vias, streaming por chunks; infectados, rifle/facão, loot, base cercada, subir em carros/telhados, mobile); versão UE5 na sequência |
+| **1. Protótipo jogável** | ✅ Protótipo web 3D jogável em `PrototypeWeb/` (Three.js, câmera isométrica sobre base de mapa real — recorte real 2,2 km, 5.253 prédios, 709 vias, streaming por chunks; infectados, rifle/facão, loot, base cercada, subir em carros/telhados, mobile). v3 em PR: picape dirigível, cavalo, acampamento com missão/reputação; versão UE5 na sequência |
 | **2. Sobrevivência** | Fome/sede/saúde/contaminação, inventário, crafting básico |
 | **3. Combate e IA** | Armas, corpo a corpo, criaturas/infectados, furtividade |
 | **4. Base e mundo** | Base building, agricultura, veículos, clima/dia-noite, regiões |
