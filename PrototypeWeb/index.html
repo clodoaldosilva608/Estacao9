@@ -2,25 +2,17 @@
 <!--
   ESTAÇÃO 9 — protótipo 3D jogável (Three.js, arquivo único + map-data-1..4.json)
 
-  MAPA: base copiada com autorização do dono (19:48 BRT, "pode copiar o mapa
-  se quiser, para ter uma base") a partir da Olinda Virtual (somente leitura;
-  nada foi modificado lá). O Estacao9 evolui de forma independente a partir
-  desta cópia: map-data-1..4.json = recorte real do eixo Encruzilhada / Campo
-  Grande / Arruda / Aflitos (Recife), raio 1.100 m (2,2 km de diâmetro),
-  5.253 prédios reais (plantas + alturas) e 709 vias reais, 119 POIs.
-  Fontes/atribuição: © OpenStreetMap contributors (ODbL 1.0) e PE3D —
-  Pernambuco Tridimensional (Governo de Pernambuco / Secretaria de
-  Desenvolvimento Econômico; MDT e MDE LiDAR).
+  Mapa: recorte real do eixo Encruzilhada / Campo Grande / Arruda / Aflitos
+  (Recife), raio 1.100 m (2,2 km de diâmetro), 5.253 prédios reais (plantas
+  + alturas), 709 vias reais e 119 POIs. Fontes/atribuição: © OpenStreetMap
+  contributors (ODbL 1.0) e PE3D — Pernambuco Tridimensional (Governo de
+  Pernambuco / Secretaria de Desenvolvimento Econômico; MDT e MDE LiDAR).
 
-  COMO O MAPA IMENSO INTEIRO ENTRA DEPOIS: o mundo já é construído em
-  chunks de grade 200 m com visibilidade por distância do jogador
-  (streaming/LOD). Para crescer: gerar novos recortes/tiles a partir da
-  cópia dos derivados do eixo (eixo completo: 10.313 prédios) e depois
-  tiles de Recife/Olinda inteiros no mesmo formato {buildings, roads,
-  pois}; o cliente passa a buscar só os tiles ao redor do jogador e
-  descartar os distantes, sem mudar gameplay, colisão (índice de grade)
-  nem a base. Personagem, infectados, loot e veículos são procedurais
-  próprios; nenhum asset de outro jogo é usado.
+  O mundo é construído em chunks de grade 200 m com visibilidade por
+  distância do jogador (streaming/LOD), pronto para crescer por tiles no
+  mesmo formato {buildings, roads, pois} sem mudar gameplay nem colisão
+  (índice de grade). Personagem, infectados, loot, veículos, cavalo e
+  acampamento são procedurais próprios.
 -->
 <html lang="pt-BR">
 <head>
@@ -76,6 +68,11 @@
   .bigBtn:disabled{filter:grayscale(.8) brightness(.6);cursor:wait}
   .bigBtn:active{transform:scale(.97)}
   .attr{margin-top:16px;font-size:10.5px;color:#9d967f;line-height:1.5}
+  #questLine{font-size:11.5px;color:#ffd34d;margin-top:5px;display:none}
+  #dialog{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);width:min(560px,92vw);padding:14px 18px 12px;z-index:15;display:none;cursor:pointer}
+  #dialogName{font-size:12px;font-weight:800;letter-spacing:1.6px;color:#ffd34d;text-transform:uppercase;margin-bottom:5px}
+  #dialogText{font-size:15px;line-height:1.5}
+  #dialogHint{font-size:11px;color:#b9b3a2;margin-top:8px;text-align:right}
   #death{display:none}
   #death h1{color:#e5322d}
   #errOverlay{display:none;z-index:40}
@@ -87,6 +84,7 @@
     .card{padding:20px 18px}.card h1{font-size:32px}
     .keys{grid-template-columns:1fr;font-size:12.5px}
     #prompt{bottom:300px}
+    #dialog{bottom:190px}
   }
 </style>
 </head>
@@ -102,11 +100,13 @@
   <div class="bar"><i id="foodBar" style="width:100%"></i></div>
   <div class="lbl"><span>Sede</span><span id="waterNum">100</span></div>
   <div class="bar"><i id="waterBar" style="width:100%"></i></div>
-  <div id="stats"><span>🔫 <b id="ammo">30</b>/<span id="ammoRes">60</span></span><span>☠ <b id="kills">0</b></span></div>
+  <div id="stats"><span>🔫 <b id="ammo">30</b>/<span id="ammoRes">60</span></span><span>🤝 <b id="rep">0</b></span><span>☠ <b id="kills">0</b></span></div>
+  <div id="questLine"></div>
 </div>
 <div id="mapWrap"><canvas id="map" width="304" height="304"></canvas><div id="mapN">N</div></div>
 <div id="toast" class="panel"></div>
 <div id="prompt" class="panel"></div>
+<div id="dialog" class="panel"><div id="dialogName"></div><div id="dialogText"></div><div id="dialogHint">E / toque para continuar</div></div>
 <div id="cross"><i></i></div>
 <div id="zoomIn" class="zbtn panel">+</div>
 <div id="zoomOut" class="zbtn panel">−</div>
@@ -119,12 +119,12 @@
   <div class="card panel">
     <h1>ESTAÇÃO <span>9</span></h1>
     <p class="sub">Recife, eixo <b>Encruzilhada · Campo Grande · Arruda · Aflitos</b> — 2,2 km de cidade real, rua por rua, prédio por prédio.<br>
-    Sua base é o quartel do Corpo de Bombeiros. Saia pelo portão sul, saqueie as ruas, suba nos carros, caminhões e no telhado — dentro da cerca os infectados não entram.</p>
+    Sua base é o quartel do Corpo de Bombeiros. Saia pelo portão sul, saqueie as ruas, suba nos carros, caminhões e no telhado — dentro da cerca os infectados não entram. Dirija a picape da base, monte o cavalo no pátio e procure o acampamento de sobreviventes (marcador azul no minimapa): eles têm missões e reputação para você.</p>
     <div class="keys">
       <div><b>W A S D</b> mover (Shift corre)</div>
       <div><b>Mouse</b> mirar · <b>clique</b> atirar</div>
       <div><b>F</b> facão · <b>R</b> recarregar</div>
-      <div><b>E</b> subir / descer (carro, caminhão, telhado)</div>
+      <div><b>E</b> interagir (dirigir, montar, conversar, subir)</div>
       <div><b>Roda</b> zoom</div>
       <div><b>Celular</b> joystick + arrastar p/ mirar</div>
     </div>
@@ -469,6 +469,7 @@ function collide(pos,radius,y=0){
     }
   };
   for(const b of colliders){
+    if(b.skip) continue;
     if(pos.x<b.minX-2||pos.x>b.maxX+2||pos.z<b.minZ-2||pos.z>b.maxZ+2) continue;
     test(b);
   }
@@ -563,14 +564,15 @@ function makePickup(){
   box(.95,.7,.95,M.wood,-.4,1.4,-1.5,g);                              // carga
   box(.8,.6,.8,M.camo,.45,1.35,-1.1,g);
   cyl(.3,.3,.85,std({color:0x8a3324,roughness:.6,metalness:.4}),.45,1.45,-2.0,g,14);
-  wheel(g,-.88,.4,1.65,.4,.28); wheel(g,.88,.4,1.65,.4,.28);
-  wheel(g,-.88,.4,-1.65,.4,.28); wheel(g,.88,.4,-1.65,.4,.28);
+  g.userData.wheels=[wheel(g,-.88,.4,1.65,.4,.28),wheel(g,.88,.4,1.65,.4,.28),
+    wheel(g,-.88,.4,-1.65,.4,.28),wheel(g,.88,.4,-1.65,.4,.28)];
   g.traverse(o=>{ if(o.isMesh) o.receiveShadow=true; });
   return g;
 }
 
 /* ============================== base Corpo de Bombeiros ============================== */
-const BASE={hw:19,hd:15};                       // cerca 38x30, entrada única ao sul
+const BASE={hw:19,hd:15};
+const vehicle={group:null,pos:null,angle:0,speed:0,steer:0,wheels:[],collider:null,platform:null,engineT:0};                       // cerca 38x30, entrada única ao sul
 function buildBase(){
   const g=new THREE.Group(); scene.add(g);
   plane(44,34,M.concrete,0,.04,0,g);            // pátio (retângulo limpo 44x34)
@@ -644,9 +646,13 @@ function buildBase(){
     addCollider(x,5.2,1.4,4.45,3.75);
     addPlatform(x,5.2,1.15,3.9,3.75,'o caminhão de bombeiros');
   }
-  const pk=makePickup(); pk.position.set(14.6,0,-4.5); pk.rotation.y=Math.PI/2; g.add(pk);
-  addCollider(14.6,-4.5,2.6,1.05,1.98);
-  addPlatform(14.6,-4.5,2.35,.85,1.98,'a picape');
+  const pk=makePickup(); pk.position.set(14.6,0,-4.5); pk.rotation.y=0; g.add(pk);
+  addCollider(14.6,-4.5,1.05,2.6,1.98);
+  addPlatform(14.6,-4.5,.85,2.35,1.98,'a picape');
+  vehicle.group=pk; vehicle.pos=pk.position; vehicle.angle=0;
+  vehicle.wheels=pk.userData.wheels;
+  vehicle.collider=colliders[colliders.length-1];
+  vehicle.platform=platforms[platforms.length-1];
 
   /* horta: 3 canteiros */
   for(let i=0;i<3;i++){
@@ -1040,6 +1046,7 @@ const player={
   pos:P.group.position, hp:100, hunger:100, thirst:100,
   mag:30, reserve:60, kills:0, angle:Math.PI, walkPhase:0, moving:false,
   platform:null, climb:null, shootCd:0, meleeCd:0, meleeT:0, reloadT:0, recoil:0, hurtT:0,
+  mode:'foot', reputation:0, supplies:0,
 };
 player.pos.set(0,0,9);
 
@@ -1103,6 +1110,264 @@ function respawnZombie(z,nearPlayer=true){
   const p=spawnPointNear(c.x,c.z,42,78);
   z.pos.set(p.x,0,p.z); z.group.rotation.set(0,0,0);
   z.hp=65; z.alive=true; z.deathT=0; z.kx=z.kz=0; z.group.visible=true;
+}
+
+
+/* ============================== cavalo ============================== */
+function makeHorse(){
+  const g=new THREE.Group();
+  const coat=std({color:0x6b4a2f,roughness:.9}), dark=std({color:0x3a2a1c,roughness:.95});
+  const body=new THREE.Group(); body.position.y=1.32; g.add(body);
+  const trunk=box(.62,.72,1.85,coat,0,0,0,body);
+  const chest=new THREE.Mesh(new THREE.SphereGeometry(.37,14,10),coat);
+  chest.position.set(0,.02,.88); chest.castShadow=true; body.add(chest);
+  const rump=new THREE.Mesh(new THREE.SphereGeometry(.38,14,10),coat);
+  rump.position.set(0,.05,-.88); rump.castShadow=true; body.add(rump);
+  const neck=new THREE.Group(); neck.position.set(0,.3,.95); neck.rotation.x=-.72; body.add(neck);
+  box(.34,.95,.42,coat,0,.42,0,neck);
+  box(.1,.9,.16,dark,0,.48,-.26,neck);                       // crina
+  const head=new THREE.Group(); head.position.set(0,.92,.08); head.rotation.x=.85; neck.add(head);
+  box(.3,.34,.72,coat,0,0,.22,head);
+  box(.24,.26,.3,std({color:0x54382a,roughness:.9}),0,-.05,.62,head); // focinho
+  for(const sx of[-1,1]){
+    const ear=new THREE.Mesh(new THREE.ConeGeometry(.07,.26,8),coat);
+    ear.position.set(sx*.11,.3,-.08); ear.castShadow=true; head.add(ear);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),M.darkMetal);
+    eye.position.set(sx*.16,.08,.34); head.add(eye);
+  }
+  box(.34,.07,.1,dark,0,.24,.05,head);                       // topete
+  const tail=new THREE.Group(); tail.position.set(0,.28,-1.18); body.add(tail);
+  const tailMesh=box(.16,.95,.2,dark,0,-.45,-.12,tail); tailMesh.rotation.x=.28;
+  box(.68,.14,.78,std({color:0x7a3b26,roughness:.85}),0,.42,-.05,body);   // sela
+  box(.74,.3,.9,std({color:0x8a3324,roughness:.95}),0,.26,-.05,body);     // manta
+  for(const sx of[-1,1]) box(.08,.42,.3,M.darkMetal,sx*.38,.05,-.05,body); // estribos
+  box(.5,.34,.24,M.camo,0,.34,-.78,body);                    // alforje
+  const legs=[];
+  for(const [lx,lz] of [[-.22,.72],[.22,.72],[-.22,-.74],[.22,-.74]]){
+    const pivot=new THREE.Group(); pivot.position.set(lx,1.12,lz); g.add(pivot);
+    box(.19,.78,.23,coat,0,-.36,0,pivot);
+    box(.15,.5,.17,coat,0,-.92,.02,pivot);
+    box(.19,.14,.26,dark,0,-1.18,.05,pivot);                 // casco
+    legs.push(pivot);
+  }
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  return {group:g,body,neck,head,tail,legs};
+}
+const horseParts=makeHorse(); scene.add(horseParts.group);
+const horse={...horseParts,pos:horseParts.group.position,angle:2.4,speed:0,phase:0,hoofT:0,grazeT:0};
+horse.pos.set(-8,0,11.5); horse.group.rotation.y=horse.angle;
+
+/* ============================== acampamento de sobreviventes ============================== */
+const CAMP={x:64,z:64,r:11.5};
+function makeSurvivor(shirtColor,pantsColor,hairColor){
+  const g=new THREE.Group();
+  const shirt=std({color:shirtColor,roughness:.95}), pants=std({color:pantsColor,roughness:.95});
+  const legL=limb(.24,.92,.27,pants); legL.pivot.position.set(-.16,.98,0); g.add(legL.pivot);
+  const legR=limb(.24,.92,.27,pants); legR.pivot.position.set(.16,.98,0); g.add(legR.pivot);
+  box(.6,.74,.38,shirt,0,1.36,0,g);
+  box(.5,.62,.26,M.camo,0,1.42,-.34,g);                      // mochila
+  const head=new THREE.Group(); head.position.y=1.92; g.add(head);
+  const skull=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),M.skin);
+  skull.scale.set(.92,1.08,.98); skull.castShadow=true; head.add(skull);
+  const hair=new THREE.Mesh(new THREE.SphereGeometry(.24,16,10,0,Math.PI*2,0,Math.PI*.55),
+    std({color:hairColor,roughness:1}));
+  hair.position.set(0,.04,-.03); head.add(hair);
+  const armL=limb(.19,.7,.21,shirt); armL.pivot.position.set(-.4,1.64,0); g.add(armL.pivot);
+  const armR=limb(.19,.7,.21,shirt); armR.pivot.position.set(.4,1.64,0); g.add(armR.pivot);
+  for(const arm of[armL,armR]){
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),M.skin);
+    hand.position.set(0,-.72,0); hand.castShadow=true; arm.pivot.add(hand);
+  }
+  armL.pivot.rotation.set(.12,0,.14); armR.pivot.rotation.set(-.12,0,-.14);
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } });
+  return {group:g,legL,legR,armL,armR,head};
+}
+const campGroup=new THREE.Group(); scene.add(campGroup);
+const npcs=[];
+function buildCamp(){
+  const g=campGroup;
+  plane(21,21,std({color:0x7d7a68,map:texConcrete,roughness:1}),0,.05,0,g);
+  /* barracas */
+  for(const [x,z,rot,c] of [[-6.5,-5.5,.5,0x4a5d3a],[6.8,-4.8,-.6,0x7a5a34],[-6.8,4.6,1.2,0x33506e]]){
+    const tent=new THREE.Group(); tent.position.set(x,0,z); tent.rotation.y=rot; g.add(tent);
+    const mat=std({color:c,roughness:.95,side:THREE.DoubleSide});
+    for(const sx of[-1,1]){
+      const side=box(.08,2.5,3.6,mat,sx*.95,1.05,0,tent); side.rotation.z=sx*.72;
+    }
+    box(2.2,.1,.14,M.wood,0,2.02,0,tent);
+    const back=box(2.0,1.7,.08,mat,0,.85,-1.78,tent);
+    box(.9,1.35,.06,M.darkMetal,0,.68,1.8,tent).castShadow=false;
+  }
+  /* fogueira com troncos e panela */
+  const fire=new THREE.Group(); fire.position.set(0,0,.6); g.add(fire);
+  for(let i=0;i<8;i++){ const a=i/8*Math.PI*2;
+    const stone=new THREE.Mesh(new THREE.IcosahedronGeometry(.24,0),
+      std({color:0x8d8a80,roughness:1,flatShading:true}));
+    stone.position.set(Math.cos(a)*.85,.14,Math.sin(a)*.85); stone.castShadow=true; fire.add(stone); }
+  for(let i=0;i<5;i++){ const log=cyl(.09,.11,1.15,M.wood,0,.16,0,fire,8);
+    log.rotation.z=Math.PI/2; log.rotation.y=i/5*Math.PI; }
+  const flame=new THREE.Mesh(new THREE.ConeGeometry(.42,1.15,10),
+    new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:.85}));
+  flame.position.y=.72; fire.add(flame);
+  const flame2=new THREE.Mesh(new THREE.ConeGeometry(.24,.8,10),
+    new THREE.MeshBasicMaterial({color:0xffd34d,transparent:true,opacity:.9}));
+  flame2.position.y=.66; fire.add(flame2);
+  campGroup.userData.flames=[flame,flame2];
+  const fireLight=new THREE.PointLight(0xff9a3c,14,17,1.9);
+  fireLight.position.set(0,1.5,.6); g.add(fireLight);
+  campGroup.userData.fireLight=fireLight;
+  for(const [x,z] of [[-1.9,.6],[1.9,.6],[0,2.6]]){
+    const log=cyl(.24,.24,2.1,M.wood,x,.26,z,g,10); log.rotation.z=Math.PI/2;
+    if(z>2) log.rotation.y=Math.PI/2;
+  }
+  /* caixas, barris e varal */
+  for(const [x,z] of [[4.6,4.8],[5.6,4.7],[5.1,3.8],[-4.8,-1.5]])
+    box(.95,.95,.95,M.wood,x,.48,z,g).rotation.y=rr(-.3,.3);
+  for(const [x,z,c] of [[-5.6,6.4,0x33506e],[6.2,6.2,0x8a3324]])
+    cyl(.34,.34,.95,std({color:c,map:texRust,roughness:.6,metalness:.4}),x,.48,z,g,14);
+  for(const sx of[-1,1]) cyl(.05,.05,2.7,M.wood,sx*4.2,1.35,-7.6,g,8);
+  box(8.4,.04,.04,M.darkMetal,0,2.62,-7.6,g).castShadow=false;
+  for(let i=0;i<5;i++)
+    box(1.05,1.15,.05,std({color:pick([0xb8b0a0,0x7a8a9a,0xa85a4a,0x6d7a58,0xc4b490]),
+      roughness:1,side:THREE.DoubleSide}),-3.2+i*1.6,2.0,-7.6,g).castShadow=false;
+  /* cerca parcial de madeira (entrada ao norte) */
+  for(let i=0;i<26;i++){
+    const a=i/26*Math.PI*2;
+    if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.34) continue;   // abertura
+    const x=Math.sin(a)*CAMP.r, z=Math.cos(a)*CAMP.r;
+    const post=box(.14,1.5,.3,M.wood,x,.75,z,g); post.rotation.y=a;
+    if(i%2===0){ const rail=box(2.9,.1,.08,M.wood,
+      Math.sin(a+.12)*(CAMP.r),1.12,Math.cos(a+.12)*(CAMP.r),g); rail.rotation.y=a+.12+Math.PI/2; }
+  }
+  /* placa do acampamento */
+  const sign=box(4.6,.85,.12,std({map:signTex('ACAMPAMENTO','#2c3626','#ffd34d',768,110,58),roughness:.85}),
+    0,2.5,-CAMP.r-.4,g);
+  sign.castShadow=false; sign.rotation.y=Math.PI;
+  for(const sx of[-1,1]) cyl(.06,.06,2.9,M.wood,sx*2.1,1.45,-CAMP.r-.4,g,8);
+  /* sobreviventes */
+  const defs=[
+    {name:'Marta', role:'líder do acampamento', x:-1.6, z:-1.6, shirt:0x8a4a3a, pants:0x3a3f4a, hair:0x2a2019},
+    {name:'Seu Jorge', role:'mecânico', x:2.7, z:2.2, shirt:0x4a5a6e, pants:0x55483a, hair:0x6e6258},
+    {name:'Lia', role:'batedora', x:-3.4, z:2.9, shirt:0x3f6b4c, pants:0x2e3430, hair:0x1c1c1c},
+    {name:'Rafa', role:'cozinheiro', x:3.9, z:-2.4, shirt:0xb07a34, pants:0x4a4238, hair:0x4a3a28},
+  ];
+  for(const d of defs){
+    const parts=makeSurvivor(d.shirt,d.pants,d.hair);
+    parts.group.position.set(d.x,0,d.z);
+    parts.group.rotation.y=Math.atan2(-d.x,.6-d.z);
+    g.add(parts.group);
+    npcs.push({...d,...parts,pos:parts.group.position,phase:rnd()*9,talk:0});
+  }
+  g.position.set(CAMP.x,0,CAMP.z);
+}
+buildCamp();
+function placeCamp(){
+  /* ponto aberto perto de via, a ~65-95 m da base, fora de prédios */
+  let best=null,bs=1e12;
+  for(const s of roadSegs){
+    const x=(s.x1+s.x2)/2, z=(s.z1+s.z2)/2;
+    const dist=Math.hypot(x,z);
+    if(dist<62||dist>105) continue;
+    if(insideBuilding(x,z,13)) continue;
+    const score=Math.abs(dist-82)+Math.abs(Math.atan2(x,z)-.8)*22;
+    if(score<bs){ bs=score; best={x,z}; }
+  }
+  if(!best) best={x:64,z:64};
+  CAMP.x=best.x; CAMP.z=best.z;
+  campGroup.position.set(CAMP.x,0,CAMP.z);
+  for(const n of npcs) n.worldX=CAMP.x+n.x, n.worldZ=CAMP.z+n.z;
+}
+
+/* ============================== diálogo e missão ============================== */
+const quest={state:'none'};                 // none | active | done
+let dialog=null;                            // {npc,lines,i,onEnd}
+function openDialog(npc,lines,onEnd){
+  dialog={npc,lines,i:0,onEnd};
+  $('dialogName').textContent=npc.name+' — '+npc.role;
+  $('dialogText').textContent=lines[0];
+  $('dialog').style.display='block';
+  npc.talk=1; blip(540,.07,.05);
+}
+function advanceDialog(){
+  if(!dialog) return;
+  dialog.i++;
+  if(dialog.i>=dialog.lines.length){
+    const end=dialog.onEnd; dialog=null;
+    $('dialog').style.display='none';
+    if(end) end();
+  } else {
+    $('dialogText').textContent=dialog.lines[dialog.i];
+    blip(540,.07,.05);
+  }
+}
+$('dialog').addEventListener('pointerdown',e=>{ e.preventDefault(); advanceDialog(); });
+function talkTo(npc){
+  const dx=player.pos.x-(CAMP.x+npc.x), dz=player.pos.z-(CAMP.z+npc.z);
+  npc.group.rotation.y=Math.atan2(dx,dz);
+  if(npc.name==='Marta'){
+    if(quest.state==='none'){
+      openDialog(npc,[
+        'Você é o da base dos Bombeiros? Bom ver gente viva por aqui.',
+        'Estamos sem comida e água. Se trouxer 3 suprimentos do saque das ruas (comida ou água), pago com munição e curativo.',
+        'Colete nas ruas e volte aqui. Cuidado com os infectados lá fora.',
+      ],()=>{ quest.state='active'; player.supplies=0;
+        toast('📋 Missão: trazer 3 suprimentos para a Marta (0/3)',3600); updateHud(); });
+    } else if(quest.state==='active'&&player.supplies>=3){
+      openDialog(npc,[
+        'Você conseguiu! Isso mantém o acampamento de pé por mais uns dias.',
+        'Toma: munição e um curativo. E conte com a gente — sua reputação aqui subiu.',
+      ],()=>{ player.supplies-=3; quest.state='done';
+        player.reserve+=48; player.hp=clamp(player.hp+30,0,100);
+        player.reputation+=10;
+        toast('✅ Missão cumprida! +48 de munição, +30 de vida, reputação '+player.reputation,4200);
+        blip(660,.12,.07); setTimeout(()=>blip(880,.14,.07),120);
+        setTimeout(()=>blip(1100,.16,.07),240); updateHud(); });
+    } else if(quest.state==='active'){
+      openDialog(npc,[
+        'Ainda faltam suprimentos: você trouxe '+player.supplies+' de 3.',
+        'Comida e água aparecem no saque das ruas — os marcadores amarelos no minimapa.',
+      ]);
+    } else {
+      openDialog(npc,[
+        'Obrigada de novo pelo que fez pelo acampamento.',
+        'Se quiser ajudar outra vez, é só falar comigo que arranjo outra tarefa.',
+      ],()=>{ quest.state='none'; });
+    }
+    return;
+  }
+  const lore={
+    'Seu Jorge':['Essa picape da sua base ainda roda? Traz ela aqui um dia que eu olho o motor.',
+      'Caminhão parado é escada, picape andando é fuga. Cuida bem dela.'],
+    'Lia':['Eu bato as ruas daqui até o Arruda. Infectado anda em bando perto de mercado.',
+      'De cima de telhado ou caminhão você acerta muito mais forte. Testa lá.'],
+    'Rafa':['Com a horta da sua base e o que você saquear, ninguém aqui passa fome.',
+      'Se achar comida enlatada, traz pra Marta. Eu transformo em janta.'],
+  }[npc.name]||['Bom te ver por aqui.'];
+  openDialog(npc,lore);
+}
+function updateCamp(dt){
+  const t=performance.now()/1000;
+  const flames=campGroup.userData.flames||[];
+  flames.forEach((f,i)=>{ const s=1+Math.sin(t*11+i*2.1)*.16;
+    f.scale.set(s,1+Math.sin(t*13+i)*.22,s); f.rotation.y=t*(2+i); });
+  if(campGroup.userData.fireLight)
+    campGroup.userData.fireLight.intensity=13+Math.sin(t*12)*3;
+  for(const n of npcs){
+    n.phase+=dt;
+    n.group.position.y=Math.abs(Math.sin(n.phase*1.7))*.02;
+    n.head.rotation.y=Math.sin(n.phase*.6)*.35;
+    const talking=dialog&&dialog.npc===n;
+    n.armR.pivot.rotation.x=talking?-.7+Math.sin(t*7)*.35:-.12+Math.sin(n.phase*1.7)*.08;
+    n.armL.pivot.rotation.x=.12-Math.sin(n.phase*1.7)*.08;
+  }
+  /* cavalo parado: pastar e abanar o rabo */
+  if(player.mode!=='horse'){
+    horse.grazeT+=dt;
+    const graze=Math.sin(horse.grazeT*.35)>.25;
+    horse.neck.rotation.x=lerp(horse.neck.rotation.x,graze?.25:-.72,dt*2);
+    horse.tail.rotation.z=Math.sin(t*2.6)*.4;
+    horse.body.position.y=1.32+Math.sin(t*1.8)*.015;
+  }
 }
 
 /* ============================== loot ============================== */
@@ -1240,7 +1505,7 @@ addEventListener('keydown',e=>{
   keys.add(e.key.toLowerCase());
   if(!started||dead) return;
   if(e.key.toLowerCase()==='f') doMelee();
-  if(e.key.toLowerCase()==='e') toggleClimb();
+  if(e.key.toLowerCase()==='e') interact();
   if(e.key.toLowerCase()==='r') startReload();
 });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -1305,7 +1570,7 @@ function bindBtn(id,down,up){
 }
 bindBtn('bShoot',()=>touchFire=true,()=>touchFire=false);
 bindBtn('bMelee',()=>{ if(started&&!dead) doMelee(); });
-bindBtn('bAct',()=>{ if(started&&!dead) toggleClimb(); });
+bindBtn('bAct',()=>{ if(started&&!dead) interact(); });
 if(matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 
 /* ============================== HUD / mensagens ============================== */
@@ -1328,8 +1593,16 @@ function updateHud(){
   $('waterNum').textContent=Math.ceil(clamp(player.thirst,0,100));
   $('ammo').textContent=player.mag; $('ammoRes').textContent=player.reserve;
   $('kills').textContent=player.kills;
+  $('rep').textContent=player.reputation;
+  const ql=$('questLine');
+  if(quest.state==='active'){ ql.style.display='block';
+    ql.textContent='📋 Suprimentos p/ Marta: '+player.supplies+'/3'; }
+  else ql.style.display='none';
   let loc;
-  if(player.platform) loc='Sobre '+player.platform.label;
+  if(player.mode==='vehicle') loc='Dirigindo a picape';
+  else if(player.mode==='horse') loc='A cavalo';
+  else if(Math.hypot(player.pos.x-CAMP.x,player.pos.z-CAMP.z)<CAMP.r+3) loc='Acampamento de sobreviventes';
+  else if(player.platform) loc='Sobre '+player.platform.label;
   else if(Math.abs(player.pos.x)<BASE.hw&&Math.abs(player.pos.z)<BASE.hd) loc='Base — Corpo de Bombeiros';
   else { const poi=nearestPoi(player.pos.x,player.pos.z);
     loc=poi?poi.name+' · '+Math.round(poi.dist)+'m':'Encruzilhada · Campo Grande · Arruda · Aflitos'; }
@@ -1354,6 +1627,14 @@ function drawMinimap(){
   }
   mapCtx.fillStyle='rgba(190,40,32,.85)';
   mapCtx.fillRect(C+(-BASE.hw-px)*sc,C+(-BASE.hd-pz)*sc,BASE.hw*2*sc,BASE.hd*2*sc);
+  mapCtx.fillStyle='#4db2ff';
+  if(Math.abs(CAMP.x-px)<RANGE&&Math.abs(CAMP.z-pz)<RANGE){
+    mapCtx.beginPath(); mapCtx.arc(C+(CAMP.x-px)*sc,C+(CAMP.z-pz)*sc,6,0,7); mapCtx.fill();
+    mapCtx.fillStyle='#fff'; mapCtx.font='bold 11px system-ui'; mapCtx.textAlign='center';
+    mapCtx.fillText('⌂',C+(CAMP.x-px)*sc,C+(CAMP.z-pz)*sc+4); }
+  mapCtx.fillStyle='#c98a4b';
+  if(Math.abs(horse.pos.x-px)<RANGE&&Math.abs(horse.pos.z-pz)<RANGE){
+    mapCtx.beginPath(); mapCtx.arc(C+(horse.pos.x-px)*sc,C+(horse.pos.z-pz)*sc,4.4,0,7); mapCtx.fill(); }
   mapCtx.fillStyle='#ffd34d';
   for(const l of loots){ const x=l.group.position.x,z=l.group.position.z;
     if(Math.abs(x-px)>RANGE||Math.abs(z-pz)>RANGE) continue;
@@ -1412,7 +1693,7 @@ function startReload(){
   player.reloadT=1.15; toast('Recarregando…',1100); blip(320,.08,.05);
 }
 function doShoot(){
-  if(player.shootCd>0||player.climb) return;
+  if(player.shootCd>0||player.climb||player.mode!=='foot'||dialog) return;
   if(player.reloadT>0) return;
   if(player.mag<=0){ player.shootCd=.3; blip(140,.06,.07);
     if(player.reserve>0) startReload(); else toast('Sem munição! Use o facão (F) e procure 🔸'); return; }
@@ -1450,7 +1731,7 @@ function doShoot(){
   }
 }
 function doMelee(){
-  if(player.meleeCd>0||player.climb) return;
+  if(player.meleeCd>0||player.climb||player.mode!=='foot'||dialog) return;
   player.meleeCd=.48; player.meleeT=.3;
   noiseBurst(.16,1400,.1,'bandpass');
   const fx=Math.sin(player.angle),fz=Math.cos(player.angle);
@@ -1476,13 +1757,101 @@ function platformWorld(p,lx,lz){
 function nearestPlatform(){
   let best=null,bd=1e9;
   for(const p of platforms){
-    if(p===player.platform) continue;
+    if(p===player.platform||p.disabled) continue;
     const {lx,lz}=platformLocal(p,player.pos.x,player.pos.z);
     const ex=Math.max(0,Math.abs(lx)-p.hw), ez=Math.max(0,Math.abs(lz)-p.hd);
     const dd=Math.hypot(ex,ez);
     if(dd<2.3&&dd<bd){ bd=dd; best=p; }
   }
   return best;
+}
+
+function nearestNpc(){
+  let best=null,bd=3.4*3.4;
+  for(const n of npcs){
+    const dd=d2(CAMP.x+n.x,CAMP.z+n.z,player.pos.x,player.pos.z);
+    if(dd<bd){ bd=dd; best=n; }
+  }
+  return best;
+}
+function currentInteract(){
+  if(player.mode==='vehicle') return {kind:'exitVehicle',label:'sair da picape',btn:'SAIR'};
+  if(player.mode==='horse') return {kind:'dismount',label:'desmontar do cavalo',btn:'DESCER'};
+  if(player.platform) return {kind:'climb',label:'descer de '+player.platform.label,btn:'DESCER'};
+  const cands=[];
+  const npc=nearestNpc();
+  if(npc) cands.push({kind:'talk',npc,label:'conversar com '+npc.name,btn:'FALAR',
+    d:d2(CAMP.x+npc.x,CAMP.z+npc.z,player.pos.x,player.pos.z)});
+  if(vehicle.pos&&d2(vehicle.pos.x,vehicle.pos.z,player.pos.x,player.pos.z)<4.2*4.2)
+    cands.push({kind:'drive',label:'dirigir a picape',btn:'DIRIGIR',
+      d:d2(vehicle.pos.x,vehicle.pos.z,player.pos.x,player.pos.z)});
+  if(d2(horse.pos.x,horse.pos.z,player.pos.x,player.pos.z)<3.6*3.6)
+    cands.push({kind:'mount',label:'montar o cavalo',btn:'MONTAR',
+      d:d2(horse.pos.x,horse.pos.z,player.pos.x,player.pos.z)});
+  const p=nearestPlatform();
+  if(p) cands.push({kind:'climb',label:'subir em '+p.label,btn:'SUBIR',d:9});
+  cands.sort((a,b)=>a.d-b.d);
+  return cands[0]||null;
+}
+function exitSpot(x,z,angle){
+  const sx=x+Math.cos(angle)*2.1, sz=z-Math.sin(angle)*2.1;
+  const pos=new THREE.Vector3(sx,0,sz);
+  collide(pos,.48,0);
+  return pos;
+}
+function interact(){
+  if(dialog){ advanceDialog(); return; }
+  if(player.climb) return;
+  const it=currentInteract(); if(!it) return;
+  if(it.kind==='talk'){ talkTo(it.npc); return; }
+  if(it.kind==='drive'){
+    player.mode='vehicle'; player.platform=null;
+    P.group.visible=false;
+    player.pos.set(vehicle.pos.x,0,vehicle.pos.z);
+    player.angle=vehicle.angle;
+    vehicle.collider.skip=true; vehicle.platform.disabled=true;
+    noiseBurst(.35,220,.2); blip(180,.25,.08);
+    toast('🚙 Dirigindo a picape — W acelera, S freia/ré, A/D vira, E sai',3600);
+    return;
+  }
+  if(it.kind==='exitVehicle'){
+    vehicle.speed=0; player.mode='foot';
+    const spot=exitSpot(vehicle.pos.x,vehicle.pos.z,vehicle.angle);
+    player.pos.copy(spot); P.group.visible=true;
+    vehicle.collider.skip=false; vehicle.platform.disabled=false;
+    syncVehicleStatics();
+    noiseBurst(.18,300,.12);
+    toast('Você saiu da picape.',1600);
+    return;
+  }
+  if(it.kind==='mount'){
+    player.mode='horse'; player.platform=null;
+    player.pos.set(horse.pos.x,1.62,horse.pos.z);
+    player.angle=horse.angle;
+    horse.neck.rotation.x=-.72;
+    blip(720,.16,.07); setTimeout(()=>blip(540,.22,.06),130);
+    toast('🐎 Montado — Shift galopa, E desmonta',3000);
+    return;
+  }
+  if(it.kind==='dismount'){
+    horse.speed=0; player.mode='foot';
+    const spot=exitSpot(horse.pos.x,horse.pos.z,horse.angle);
+    player.pos.copy(spot);
+    noiseBurst(.12,500,.08);
+    toast('Você desmontou.',1400);
+    return;
+  }
+  toggleClimb();
+}
+function syncVehicleStatics(){
+  if(!vehicle.collider) return;
+  const c=Math.abs(Math.cos(vehicle.angle)), s=Math.abs(Math.sin(vehicle.angle));
+  const ex=c*1.05+s*2.6, ez=s*1.05+c*2.6;
+  Object.assign(vehicle.collider,{
+    minX:vehicle.pos.x-ex,maxX:vehicle.pos.x+ex,
+    minZ:vehicle.pos.z-ez,maxZ:vehicle.pos.z+ez});
+  vehicle.platform.x=vehicle.pos.x; vehicle.platform.z=vehicle.pos.z;
+  vehicle.platform.rot=vehicle.angle;
 }
 function toggleClimb(){
   if(player.climb) return;
@@ -1523,6 +1892,14 @@ function resetGame(){
   player.hp=player.hunger=player.thirst=100;
   player.mag=30; player.reserve=60; player.kills=0;
   player.platform=null; player.climb=null; player.angle=0;
+  player.mode='foot'; player.reputation=0; player.supplies=0; quest.state='none';
+  dialog=null; $('dialog').style.display='none';
+  P.group.visible=true;
+  vehicle.pos.set(14.6,0,-4.5); vehicle.angle=0; vehicle.speed=0;
+  vehicle.group.rotation.y=vehicle.angle;
+  vehicle.collider.skip=false; vehicle.platform.disabled=false; syncVehicleStatics();
+  horse.pos.set(-8,0,11.5); horse.angle=2.4; horse.speed=0;
+  horse.group.rotation.y=horse.angle;
   player.pos.set(0,0,9); surviveT=0; dead=false;
   for(const z of zombies) respawnZombie(z);
   for(const l of loots) placeLoot(l,player.pos);
@@ -1533,7 +1910,7 @@ $('startBtn').addEventListener('click',()=>{
   initAudio(); started=true;
   $('start').style.display='none';
   resetGame();
-  toast('Saia pelo portão sul. Saqueie, suba nos carros e volte vivo.',4200);
+  toast('Saia pelo portão sul. Dirija a picape, monte o cavalo, ache o acampamento (⌂ azul) e volte vivo.',5200);
 });
 $('retryBtn').addEventListener('click',()=>{
   initAudio(); $('death').style.display='none'; resetGame();
@@ -1576,8 +1953,10 @@ function animate(){
     updatePlayer(dt);
     updateZombies(dt);
     updateLoot(dt);
+    updateCamp(dt);
   } else {
     updateZombies(dt);
+    updateCamp(dt);
   }
   updateParticles(dt);
   for(const tr of tracers) if(tr.t>0){ tr.t-=dt; tr.mesh.material.opacity=Math.max(0,tr.t/.09)*.95;
@@ -1621,6 +2000,10 @@ function animatePlayer(dt,moving,speedNorm=0){
     P.machete.position.set(-.42,1.02,-.1); P.machete.rotation.set(.5,0,0);
   }
   P.armR.pivot.rotation.set(-1.05-player.recoil*.22,0,-.28);
+  if(player.mode==='horse'){
+    P.legL.pivot.rotation.set(-.55,0,.62); P.legR.pivot.rotation.set(-.55,0,-.62);
+    P.torso.position.y=.98+Math.abs(Math.sin(horse.phase))*.06;
+  }
   P.group.rotation.y=player.angle;
 }
 function t2(){ return performance.now()/1000; }
@@ -1642,7 +2025,7 @@ function updatePlayer(dt){
       if(dd<bd){ bd=dd; best=z; } }
     if(best){ aimPoint.set(best.pos.x,player.pos.y,best.pos.z); aiming=true; }
   }
-  if(aiming&&!player.climb){
+  if(aiming&&!player.climb&&player.mode==='foot'){
     const dx=aimPoint.x-player.pos.x, dz=aimPoint.z-player.pos.z;
     if(Math.hypot(dx,dz)>.7) player.angle=angLerp(player.angle,Math.atan2(dx,dz),1-Math.pow(.000001,dt));
   }
@@ -1658,13 +2041,85 @@ function updatePlayer(dt){
   const running=keys.has('shift')||im>.92;
   player.moving=im>.12&&!player.climb;
 
+  if(player.mode==='vehicle'){
+    const throttle=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0)-joyY;
+    const steerIn=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0)+joyX;
+    vehicle.speed+=clamp(throttle,-1,1)*11*dt;
+    vehicle.speed-=vehicle.speed*dt*(Math.abs(throttle)>.1?.35:1.15);
+    vehicle.speed=clamp(vehicle.speed,-6.5,18.5);
+    if(Math.abs(vehicle.speed)<.04&&Math.abs(throttle)<.1) vehicle.speed=0;
+    vehicle.steer=lerp(vehicle.steer,clamp(steerIn,-1,1),1-Math.pow(.0001,dt));
+    if(Math.abs(vehicle.speed)>.1)
+      vehicle.angle-=vehicle.steer*dt*1.55*Math.sign(vehicle.speed)*
+        Math.min(1,Math.abs(vehicle.speed)/7);
+    const fx=Math.sin(vehicle.angle), fz=Math.cos(vehicle.angle);
+    const ox=vehicle.pos.x, oz=vehicle.pos.z;
+    vehicle.pos.x+=fx*vehicle.speed*dt;
+    vehicle.pos.z+=fz*vehicle.speed*dt;
+    vehicle.pos.x=clamp(vehicle.pos.x,-1080,650);
+    vehicle.pos.z=clamp(vehicle.pos.z,-1020,710);
+    collide(vehicle.pos,1.25,0);
+    const moved=Math.hypot(vehicle.pos.x-ox,vehicle.pos.z-oz);
+    if(Math.abs(vehicle.speed)*dt>.25&&moved<Math.abs(vehicle.speed)*dt*.35){
+      vehicle.speed*=.25; shake=Math.max(shake,.7); noiseBurst(.16,300,.18);
+    }
+    vehicle.group.rotation.y=vehicle.angle;
+    vehicle.group.position.y=Math.abs(vehicle.speed)>1?Math.sin(t2()*22)*.018:0;
+    vehicle.wheels.forEach((w,i)=>{
+      w.rotation.x+=vehicle.speed*dt/.4;
+      if(i<2) w.rotation.y=-vehicle.steer*.42;
+    });
+    player.pos.set(vehicle.pos.x,0,vehicle.pos.z);
+    player.angle=vehicle.angle;
+    player.moving=Math.abs(vehicle.speed)>.5;
+    /* atropelar infectado em velocidade */
+    if(Math.abs(vehicle.speed)>5.5) for(const z of zombies){
+      if(z.alive&&d2(z.pos.x,z.pos.z,vehicle.pos.x,vehicle.pos.z)<4.4)
+        damageZombie(z,80,fx*7,fz*7);
+    }
+    vehicle.engineT-=dt;
+    if(Math.abs(vehicle.speed)>1&&vehicle.engineT<=0){
+      vehicle.engineT=.16; blip(64+Math.abs(vehicle.speed)*4.5,.13,.028);
+    }
+    syncVehicleStatics();
+  } else if(player.mode==='horse'){
+    const rx=.7071,rz=-.7071, ux=-.7071,uz=-.7071;
+    const mx=(rx*ix-ux*iy), mz=(rz*ix-uz*iy);
+    const ml=Math.hypot(mx,mz);
+    const targetSpeed=im>.12?(running?13.2:7.2)*Math.min(1,im*1.5):0;
+    horse.speed=lerp(horse.speed,targetSpeed,1-Math.pow(.02,dt));
+    if(ml>.1&&im>.12)
+      horse.angle=angLerp(horse.angle,Math.atan2(mx,mz),1-Math.pow(.004,dt));
+    horse.pos.x+=Math.sin(horse.angle)*horse.speed*dt;
+    horse.pos.z+=Math.cos(horse.angle)*horse.speed*dt;
+    horse.pos.x=clamp(horse.pos.x,-1080,650);
+    horse.pos.z=clamp(horse.pos.z,-1020,710);
+    collide(horse.pos,.85,0);
+    horse.group.rotation.y=horse.angle;
+    horse.phase+=dt*(2.2+horse.speed*1.05);
+    const sw=Math.sin(horse.phase)*Math.min(.85,horse.speed*.09);
+    horse.legs[0].rotation.x=sw; horse.legs[3].rotation.x=sw;
+    horse.legs[1].rotation.x=-sw; horse.legs[2].rotation.x=-sw;
+    horse.body.position.y=1.32+Math.abs(Math.sin(horse.phase))*.07*Math.min(1,horse.speed/6);
+    horse.neck.rotation.x=-.72+Math.sin(horse.phase)*.07*Math.min(1,horse.speed/6);
+    horse.tail.rotation.z=Math.sin(horse.phase*.8)*.35;
+    player.pos.set(horse.pos.x,1.62+Math.abs(Math.sin(horse.phase))*.06,horse.pos.z);
+    player.angle=horse.angle;
+    player.moving=horse.speed>.6;
+    horse.hoofT-=dt;
+    if(horse.speed>2&&horse.hoofT<=0){
+      horse.hoofT=clamp(2.6/horse.speed,.17,.6);
+      noiseBurst(.05,900,.045,'bandpass');
+    }
+  }
+
   if(player.climb){
     const c=player.climb; c.t+=dt/c.dur;
     const k=Math.min(1,c.t), e=k*k*(3-2*k);
     player.pos.lerpVectors(c.from,c.to,e);
     player.pos.y=lerp(c.from.y,c.to.y,e)+Math.sin(k*Math.PI)*.55;
     if(k>=1){ player.platform=c.platform; player.pos.copy(c.to); player.climb=null; }
-  } else if(player.moving){
+  } else if(player.moving&&player.mode==='foot'){
     const speed=player.platform?3.4:(running?8.4:5.3);
     const rx=.7071,rz=-.7071, ux=-.7071,uz=-.7071;      // direita e cima da tela no mundo
     const mx=(rx*ix-ux*iy), mz=(rz*ix-uz*iy);
@@ -1685,15 +2140,13 @@ function updatePlayer(dt){
   }
   animatePlayer(dt,player.moving);
 
-  /* prompt de subir/descer */
+  /* prompt de interação contextual */
   const prompt=$('prompt');
-  if(player.climb) prompt.style.display='none';
-  else if(player.platform){ prompt.style.display='block';
-    prompt.innerHTML='<b>E</b> descer de '+player.platform.label; }
-  else { const p=nearestPlatform();
-    if(p){ prompt.style.display='block'; prompt.innerHTML='<b>E</b> subir em '+p.label; }
-    else prompt.style.display='none'; }
-  $('bAct').textContent=player.platform?'DESCER':'SUBIR';
+  const it=dialog?null:currentInteract();
+  if(player.climb||!it) prompt.style.display='none';
+  else { prompt.style.display='block';
+    prompt.innerHTML='<b>E</b> '+it.label; }
+  $('bAct').textContent=dialog?'FALAR':(it?it.btn:'SUBIR');
 
   /* sobrevivência */
   const inBase=Math.abs(player.pos.x)<BASE.hw&&Math.abs(player.pos.z)<BASE.hd;
@@ -1738,6 +2191,9 @@ function updateZombies(dt){
       if(sd<1.1&&sd>.0001){ const d=Math.sqrt(sd); z.pos.x+=sx/d*dt*1.6; z.pos.z+=sz/d*dt*1.6; }
     }
     collide(z.pos,.46,0);
+    /* nunca entram no acampamento */
+    const cdx=z.pos.x-CAMP.x, cdz=z.pos.z-CAMP.z, cd=Math.hypot(cdx,cdz);
+    if(cd<CAMP.r+.4&&cd>.01){ z.pos.x=CAMP.x+cdx/cd*(CAMP.r+.4); z.pos.z=CAMP.z+cdz/cd*(CAMP.r+.4); }
     /* nunca entram na base */
     if(Math.abs(z.pos.x)<BASE.hw+.45&&Math.abs(z.pos.z)<BASE.hd+.45){
       const dl=z.pos.x+(BASE.hw+.5), dr=(BASE.hw+.5)-z.pos.x;
@@ -1752,7 +2208,7 @@ function updateZombies(dt){
     z.armL.pivot.rotation.x=-1.5+Math.sin(z.phase*.9)*.16;
     z.armR.pivot.rotation.x=-1.42-Math.sin(z.phase*.9)*.16;
     z.group.position.y=Math.abs(Math.sin(z.phase))*.05;
-    if(!dead&&pDist<1.75&&player.pos.y<1.2&&z.attackCd<=0){
+    if(!dead&&pDist<1.75&&player.pos.y<1.2&&player.mode==='foot'&&z.attackCd<=0){
       z.attackCd=.95; shake=1; hurtPlayer(rr(7,12));
       toast('🧟 Um infectado te mordeu!',1500);
     }
@@ -1768,8 +2224,14 @@ function updateLoot(dt){
     const s=1+Math.sin(l.t*3.4)*.16; g.userData.ring.scale.set(s,s,1);
     const dd=d2(g.position.x,g.position.z,player.pos.x,player.pos.z);
     if(dd>185*185){ placeLoot(l,player.pos); continue; }
-    if(dd<2.3&&player.pos.y<1.2&&!player.climb){
-      if(l.type==='comida'){ player.hunger=clamp(player.hunger+42,0,100); toast('🥫 Comeu — fome recuperada'); }
+    if(dd<2.3&&player.pos.y<1.2&&!player.climb&&player.mode==='foot'){
+      if(quest.state==='active'&&(l.type==='comida'||l.type==='agua')&&player.supplies<3){
+        player.supplies++;
+        toast(LOOT[l.type].icon+' Suprimento guardado para a Marta ('+player.supplies+'/3)'+
+          (player.supplies>=3?' — volte ao acampamento!':''),3000);
+        updateHud();
+      }
+      else if(l.type==='comida'){ player.hunger=clamp(player.hunger+42,0,100); toast('🥫 Comeu — fome recuperada'); }
       else if(l.type==='agua'){ player.thirst=clamp(player.thirst+46,0,100); toast('💧 Bebeu água — sede recuperada'); }
       else if(l.type==='municao'){ player.reserve+=24; toast('🔸 +24 de munição'); }
       else { player.hp=clamp(player.hp+38,0,100); toast('✚ Remédio usado — vida recuperada'); }
@@ -1785,11 +2247,15 @@ for(const z of zombies){ z.group.visible=false; z.pos.set(0,-60,60); }
 for(const l of loots) l.group.visible=false;
 loadMap().then(()=>{
   if(!mapReady) return;
+  placeCamp();
   for(const l of loots){ placeLoot(l,{x:0,z:9}); l.group.visible=true; }
   for(const z of zombies){ respawnZombie(z,false); z.group.visible=false; }
   updateHud(); drawMinimap();
 });
 animate();
+window.__E9={player,vehicle,horse,npcs,quest,CAMP,interact,talkTo,advanceDialog,
+  currentInteract,resetGame,updatePlayer,updateZombies,updateLoot,keys,
+  get dialog(){ return dialog; }, start:()=>{ started=true; }};
 </script>
 </body>
 </html>
