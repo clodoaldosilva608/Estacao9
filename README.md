@@ -159,7 +159,9 @@ Estacao9/
 │   ├── Art/                   ← direção de arte, referências visuais
 │   ├── Audio/                 ← direção de áudio
 │   ├── Narrative/             ← história, facções, missões
-│   └── Roadmap/               ← ROADMAP.md e planejamento por fases
+│   ├── Roadmap/               ← ROADMAP.md e planejamento por fases
+│   └── Unreal/                ← série UE5-00…UE5-06 (arquitetura, sistemas,
+│                                migração, arte, roadmap/qualidade, performance)
 ├── Source/                    ← código C++ do projeto Unreal (módulos da seção 7)
 ├── Assets/                    ← conteúdo do jogo (Blueprints, mapas, materiais…)
 ├── Tests/                     ← testes automatizados
@@ -175,9 +177,10 @@ Ordem de leitura para quem entra no projeto (humano ou IA):
 
 1. **Este README** — visão geral e regras do repositório.
 2. [`Documentation/Architecture/ARCHITECTURE.md`](Documentation/Architecture/ARCHITECTURE.md) — arquitetura mestre.
-3. `Documentation/Systems/SYSTEMS.md` — mapa dos sistemas.
-4. `Documentation/GameDesign/GAMEPLAY.md` — design de gameplay.
-5. `Documentation/Roadmap/ROADMAP.md` — fases e prioridades.
+3. [`Documentation/Unreal/UE5-00-INDICE.md`](Documentation/Unreal/UE5-00-INDICE.md) — série UE5: arquitetura, sistemas, migração web→UE5, pipeline de arte fotorrealista, roadmap/qualidade e performance PC/console.
+4. `Documentation/Systems/SYSTEMS.md` — mapa dos sistemas.
+5. `Documentation/GameDesign/GAMEPLAY.md` — design de gameplay.
+6. `Documentation/Roadmap/ROADMAP.md` — fases e prioridades.
 
 Documentos previstos (criar conforme cada sistema entrar em pauta — documentação primeiro, código depois):
 
@@ -221,7 +224,7 @@ Regras de ouro:
 
 ## 12. Como começar (desenvolvimento)
 
-> Estado: **protótipo jogável web disponível** em [`PrototypeWeb/index.html`](PrototypeWeb/index.html) — cidade isométrica, infectados, rifle/facão, loot, base dos Bombeiros cercada, subir em carros/telhados, minimapa e controles mobile. A **v3** (picape dirigível, cavalo montável, acampamento de sobreviventes com diálogo, missão de suprimentos e reputação) está publicada. A **v8** está em pull request (sobre a v7): profundidade de campo tilt-shift nas bordas da tela, câmera mais perto, paleta dessaturada com asfalto escuro, detalhe local muito mais denso e agrupado (mato alto, papéis, entulho e manchas no chão), sombra recortada sob as árvores, escolha de avatar com atributos, armas variadas (rifle/pistola/espingarda/fação, tecla Q), colete que reduz dano e física de corpos rígidos (cannon-es, MIT) em caixas empurráveis/derrubáveis com fallback; e a **v7**, aguardando revisão: assets 3D reais de licença livre (CC0) — personagem, sobreviventes, infectados e cavalo animados, carros/SUV e props fotorrealistas (barris, caixas, pneus, barreiras, postes, vegetação) e texturas PBR fotográficas de asfalto, grama, concreto, telha, madeira e metal (créditos em [`PrototypeWeb/ASSETS-CREDITOS.md`](PrototypeWeb/ASSETS-CREDITOS.md)); e ainda câmera em perspectiva, materiais fotográficos procedurais, vegetação densa ao redor do jogador, carros com interior/volante/placa, personagem com membros arredondados e sombra de contato, UI sem emoji com ícones desenhados e grão cinematográfico; e ainda eixo completo da cidade real (10.313 prédios, 3.045 vias, 524 POIs, streaming por chunks), mato alto balançando e entulho nas ruas, carros destruídos com portas/capô abertos, conversa em painel lateral com opções, companheiro recrutável com roda de comandos, mochila/comunidade com suprimentos da base em dias, renomear/melhorar a base, quickslots, interiores escuros com lanterna e caixa de ferramentas, e ciclo dia/noite com fogueiras. É a validação jogável da Fase 1; o projeto Unreal (.uproject) segue como incremento seguinte.
+> Estado: **protótipo jogável web disponível** em [`PrototypeWeb/index.html`](PrototypeWeb/index.html) — cidade isométrica, infectados, rifle/facão, loot, base dos Bombeiros cercada, subir em carros/telhados, minimapa e controles mobile. A **v3** (picape dirigível, cavalo montável, acampamento de sobreviventes com diálogo, missão de suprimentos e reputação) está publicada. A **v8** está em pull request (sobre a v7): profundidade de campo tilt-shift nas bordas da tela, câmera mais perto, paleta dessaturada com asfalto escuro, detalhe local muito mais denso e agrupado (mato alto, papéis, entulho e manchas no chão), sombra recortada sob as árvores, escolha de avatar com atributos, armas variadas (rifle/pistola/espingarda/fação, tecla Q), colete que reduz dano e física de corpos rígidos (cannon-es, MIT) em caixas empurráveis/derrubáveis com fallback; A **v9** está em pull request (sobre a v8): céu procedural com nuvens/sol/estrelas e HDRI CC0 opcional para reflexo, bloom adaptativo no desktop, poças reflexivas, névoa leve, poeira/fumaça, clima dinâmico com chuva/tempestade/relâmpago e piso molhado, árvores de folhagem alfa, detalhe urbano instanciado perto do jogador (postes/fios, meio-fio, bueiros, toldos, ar-condicionado, janelas acesas); frota dirigível completa (picape, caminhão de bombeiros com giroflex/sirene/mangueira, moto, carro comum) com combustível e manuseio por veículo, ragdoll de infectados, props derrubáveis e barris explosivos, garrafa de distração, pulo com dano de queda, inventário de equipamentos completo (equipar/desequipar colete/capacete/mochila/lanterna com efeito em atributos), NPCs com rotina, eventos (horda, alfa, suprimento aéreo) e áudio espacial. Série de documentação UE5 em `Documentation/Unreal/` (arquitetura, sistemas, migração web→UE5, pipeline de arte, roadmap de qualidade e performance) — o caminho do realismo fotográfico. e a **v7**, aguardando revisão: assets 3D reais de licença livre (CC0) — personagem, sobreviventes, infectados e cavalo animados, carros/SUV e props fotorrealistas (barris, caixas, pneus, barreiras, postes, vegetação) e texturas PBR fotográficas de asfalto, grama, concreto, telha, madeira e metal (créditos em [`PrototypeWeb/ASSETS-CREDITOS.md`](PrototypeWeb/ASSETS-CREDITOS.md)); e ainda câmera em perspectiva, materiais fotográficos procedurais, vegetação densa ao redor do jogador, carros com interior/volante/placa, personagem com membros arredondados e sombra de contato, UI sem emoji com ícones desenhados e grão cinematográfico; e ainda eixo completo da cidade real (10.313 prédios, 3.045 vias, 524 POIs, streaming por chunks), mato alto balançando e entulho nas ruas, carros destruídos com portas/capô abertos, conversa em painel lateral com opções, companheiro recrutável com roda de comandos, mochila/comunidade com suprimentos da base em dias, renomear/melhorar a base, quickslots, interiores escuros com lanterna e caixa de ferramentas, e ciclo dia/noite com fogueiras. É a validação jogável da Fase 1; o projeto Unreal (.uproject) segue como incremento seguinte.
 
 Pré-requisitos previstos:
 
@@ -242,12 +245,12 @@ Quando o `.uproject` existir: abrir pela engine, gerar arquivos de projeto da ID
 
 ## 13. Roadmap
 
-Roadmap de referência das iterações de design: **~24 meses** até uma versão completa, em fases. A ordem abaixo é o esqueleto a detalhar em `Documentation/Roadmap/ROADMAP.md`:
+Roadmap por fases com escopo e portões de saída, **sem datas nem tamanho de equipe prometidos** — detalhe e critérios de qualidade em [`Documentation/Unreal/UE5-05-ROADMAP-QUALIDADE.md`](Documentation/Unreal/UE5-05-ROADMAP-QUALIDADE.md) e resumo em `Documentation/Roadmap/ROADMAP.md`:
 
 | Fase | Entrega |
 |---|---|
 | **0. Fundação** | Este repositório, documentação mestre, projeto UE5, módulo `Core`, câmera isométrica |
-| **1. Protótipo jogável** | ✅ Protótipo web 3D jogável em `PrototypeWeb/` (Three.js, câmera isométrica sobre base de mapa real — eixo completo da cidade real, 10.313 prédios, 3.045 vias, 524 POIs, streaming por chunks; infectados, rifle/facão, loot, base cercada, subir em carros/telhados, mobile). v3 publicada: picape dirigível, cavalo, acampamento com missão/reputação; v7 em PR: assets 3D reais CC0 e texturas PBR, câmera em perspectiva, materiais fotográficos, vegetação densa, conversa com opções, companheiro recrutável, mochila/comunidade, interiores com lanterna, dia/noite; versão UE5 na sequência |
+| **1. Vertical slice UE5** | Paridade com o protótipo jogável web (abaixo) em um bairro UE5 completo. Protótipo web: | ✅ Protótipo web 3D jogável em `PrototypeWeb/` (Three.js, câmera isométrica sobre base de mapa real — eixo completo da cidade real, 10.313 prédios, 3.045 vias, 524 POIs, streaming por chunks; infectados, rifle/facão, loot, base cercada, subir em carros/telhados, mobile). v3 publicada: picape dirigível, cavalo, acampamento com missão/reputação; v7 em PR: assets 3D reais CC0 e texturas PBR, câmera em perspectiva, materiais fotográficos, vegetação densa, conversa com opções, companheiro recrutável, mochila/comunidade, interiores com lanterna, dia/noite; versão UE5 na sequência |
 | **2. Sobrevivência** | Fome/sede/saúde/contaminação, inventário, crafting básico |
 | **3. Combate e IA** | Armas, corpo a corpo, criaturas/infectados, furtividade |
 | **4. Base e mundo** | Base building, agricultura, veículos, clima/dia-noite, regiões |
@@ -256,7 +259,7 @@ Roadmap de referência das iterações de design: **~24 meses** até uma versão
 | **7. Conteúdo e polimento** | Regiões completas, chefes, temporadas, balanceamento, performance |
 | **8. Lançamento** | PC/Steam/Epic primeiro; consoles (PS5/Xbox) conforme certificação |
 
-Estimativas de equipe/orçamento das conversas de design devem ser consolidadas no documento de roadmap antes de qualquer compromisso público de prazo.
+Estimativas de prazo, equipe e orçamento são documento próprio, feito a partir do escopo das fases, antes de qualquer compromisso público.
 
 ## 14. Monetização
 

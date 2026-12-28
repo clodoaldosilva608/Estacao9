@@ -58,3 +58,12 @@ apenas os clips de animação usados).
 - cannon-es 0.20.0 — MIT (https://github.com/pmndrs/cannon-es) — física de
   corpos rígidos para props empurráveis/derrubáveis, via CDN com fallback:
   se a biblioteca não carregar, o jogo segue sem a física dos props.
+
+## Bibliotecas e ambiente (v9)
+
+- HDRI opcional de céu (só reflexo/iluminação ambiente, desktop, via CDN com
+  fallback silencioso): *Kloofendal 48D Partly Cloudy (Pure Sky)* — Poly Haven,
+  CC0 1.0 (https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky).
+- cannon-es expandido (ragdoll, props, colisores) — MIT, ver acima.
+- Céu, nuvens, chuva, poças, vegetação e detalhe urbano da v9 são procedurais
+  do próprio projeto; nenhum binário novo foi adicionado ao repositório.

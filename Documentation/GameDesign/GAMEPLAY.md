@@ -13,3 +13,7 @@ Preparar na base → incursionar (explorar/saquear/negociar/missões) → sobrev
 ## Pilares
 
 Sobrevivência real; gunplay tático com posicionamento/altura; loot e crafting; mundo vivo (clima, dia/noite, ecossistema mutante); facções e reputação com consequências; economia com escassez; base building defensável (entrada única, cerca, agricultura); veículos e montarias; extração PvE/PvP de alto risco; monetização sem pay-to-win.
+
+## Desenho dos sistemas em UE5
+
+Regras, dados, autoridade de rede e testes de aceite de cada pilar — sobrevivência, gunplay, loot/crafting, facções, extração, veículos, clima, IA, multiplayer e base building — estão em [UE5-02 — Sistemas](../Unreal/UE5-02-SISTEMAS.md), com arquitetura em [UE5-01](../Unreal/UE5-01-ARQUITETURA.md), migração do protótipo web em [UE5-03](../Unreal/UE5-03-MIGRACAO-WEB-UE5.md) e fases/portões de qualidade em [UE5-05](../Unreal/UE5-05-ROADMAP-QUALIDADE.md).
