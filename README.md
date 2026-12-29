@@ -2,6 +2,8 @@
 
 ![ESTAÇÃO 9 — cidade abandonada, sobrevivente e base cercada](assets/banner-estacao9.webp)
 
+**▶ Jogar o protótipo agora: https://estacao9.pages.dev** (PWA instalável no celular; migrado da Vercel para o Cloudflare Pages em 29/12/2026, projeto na Vercel pausado)
+
 > **Survival / extraction RPG-shooter pós-apocalíptico de mundo aberto**, ambientado em **2049** na fictícia **República de Alvorada**, ao redor de uma instalação militar/científica abandonada — a **Estação 9** — e do patógeno que escapou dela.
 >
 > Engine oficial: **Unreal Engine 5** (UE5.7/5.8) · **C++ + Blueprints** · multiplayer com servidor dedicado · PC, PS5, Xbox, Steam/Epic.
@@ -221,7 +223,7 @@ Regras de ouro:
 
 ## 12. Como começar (desenvolvimento)
 
-> Estado: **protótipo jogável web disponível** em [`PrototypeWeb/index.html`](PrototypeWeb/index.html) — cidade isométrica, infectados, rifle/facão, loot, base dos Bombeiros cercada, subir em carros/telhados, minimapa e controles mobile. A **v3** (picape dirigível, cavalo montável, acampamento de sobreviventes com diálogo, missão de suprimentos e reputação) está em pull request, aguardando revisão antes de entrar na versão publicada. É a validação jogável da Fase 1; o projeto Unreal (.uproject) segue como incremento seguinte.
+> Estado: **protótipo jogável web disponível** em https://estacao9.pages.dev (código em [`PrototypeWeb/index.html`](PrototypeWeb/index.html)) — cidade isométrica, infectados, rifle/facão, loot, base dos Bombeiros cercada, subir em carros/telhados, minimapa e controles mobile. A **v3** (picape dirigível, cavalo montável, acampamento de sobreviventes com diálogo, missão de suprimentos e reputação) está em pull request, aguardando revisão antes de entrar na versão publicada. É a validação jogável da Fase 1; o projeto Unreal (.uproject) segue como incremento seguinte.
 
 Pré-requisitos previstos:
 
