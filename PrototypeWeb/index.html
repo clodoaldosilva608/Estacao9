@@ -19,6 +19,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ESTAÇÃO 9 — Protótipo 3D Jogável</title>
+<meta name="description" content="Survival/extraction em cidade real do Recife: saqueie, monte sua base e saia vivo.">
+<meta name="theme-color" content="#10140e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ESTAÇÃO 9">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{width:100%;height:100%;overflow:hidden;background:#10140e;font-family:system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#ece7d7;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -2256,6 +2265,11 @@ animate();
 window.__E9={player,vehicle,horse,npcs,quest,CAMP,interact,talkTo,advanceDialog,
   currentInteract,resetGame,updatePlayer,updateZombies,updateLoot,keys,
   get dialog(){ return dialog; }, start:()=>{ started=true; }};
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
 </script>
 </body>
 </html>
