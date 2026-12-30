@@ -2,6 +2,14 @@
 
 > Documento técnico principal do projeto. Ler depois do [README](../../README.md).
 > Versão inicial consolidada em 26/12/2026 a partir das especificações do projeto “GAME: ESTAÇÃO 9”.
+>
+> **Série UE5 detalhada:** [índice](../Unreal/UE5-00-INDICE.md) ·
+> [arquitetura](../Unreal/UE5-01-ARQUITETURA.md) ·
+> [sistemas](../Unreal/UE5-02-SISTEMAS.md) ·
+> [migração web→UE5](../Unreal/UE5-03-MIGRACAO-WEB-UE5.md) ·
+> [pipeline de arte](../Unreal/UE5-04-PIPELINE-ARTE.md) ·
+> [roadmap e qualidade](../Unreal/UE5-05-ROADMAP-QUALIDADE.md) ·
+> [performance](../Unreal/UE5-06-PERFORMANCE.md)
 
 ## 1. Decisões vigentes
 
@@ -28,14 +36,15 @@ Detalhes de implementação a fechar no protótipo: ângulo exato, limites de zo
 
 ## 3. Módulos
 
-`Core`, `Player`, `Combat`, `Inventory`, `AI`, `World`, `Quest`, `Economy`, `Faction`, `Multiplayer`, `UI`, `Save`, `Audio`, `VFX` — responsabilidades no README, seção 7.
+`Core`, `Data`, `Player`, `Combat`, `Inventory`, `AI`, `World`, `Quest`, `Economy`, `Faction`, `Multiplayer`, `UI`, `Save`, `Audio`, `VFX` — responsabilidades, dependências em uma direção só e regras de GAS/Gameplay Tags em [UE5-01, seções 2–3](../Unreal/UE5-01-ARQUITETURA.md); resumo no README, seção 7.
 
 Regras:
 
-- Comunicação entre módulos por **eventos/interfaces**; sem acoplamento direto circular.
+- Comunicação entre módulos por **eventos/interfaces/Gameplay Tags**; sem acoplamento direto circular.
 - **Data-driven**: balanceamento em DataAssets/DataTables; proibido hardcoded.
-- **Servidor autoritativo** em multiplayer; cliente prevê/apresenta.
-- Cada módulo nasce com documento em `Documentation/Systems/` e testes em `Tests/`.
+- **Servidor autoritativo** em multiplayer; cliente prevê/apresenta. UI nunca decide regra de jogo.
+- Cada módulo nasce com documento em `Documentation/Systems/` (ou seção em [UE5-02](../Unreal/UE5-02-SISTEMAS.md)), mapa de teste e testes automatizados.
+- Mundo com World Partition, Data Layers, HLOD, Level Instances e PCG dimensionados pela câmera isométrica; rede com relevância/dormancy e persistência multiplayer transacional fora do servidor de jogo ([UE5-01, seções 4–5](../Unreal/UE5-01-ARQUITETURA.md)).
 
 ## 4. ADRs
 
@@ -43,4 +52,4 @@ Decisões de arquitetura são registradas como ADRs numerados nesta pasta (`ADR-
 
 ## 5. Performance
 
-Orçamento de frame por plataforma a definir antes do protótipo jogável, com medição contínua (Reports/). World Partition/Nanite/Lumen entram com prova de performance, não por padrão cego.
+Orçamentos de frame, subsistema, escalabilidade PC/console e regressão em mapa de referência definidos em [UE5-06](../Unreal/UE5-06-PERFORMANCE.md), com medição contínua e relatórios em `Reports/`. World Partition/Nanite/Lumen entram com prova de performance, não por padrão cego. Arte fotorrealista (Nanite/Lumen/MetaHuman/Megascans licenciado) segue [UE5-04](../Unreal/UE5-04-PIPELINE-ARTE.md); migração do protótipo web segue [UE5-03](../Unreal/UE5-03-MIGRACAO-WEB-UE5.md).
